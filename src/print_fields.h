@@ -252,6 +252,9 @@ extern void tprint_net_xval(const void *raw, unsigned int size,
 			    const char *dflt);
 extern void tprint_hton_xlat(unsigned long long stored, unsigned long long val,
 			     const char *sym, unsigned int size);
+extern void tprint_kd_key(unsigned int key, const char *sym,
+			  const struct xlat *type_xlat, unsigned int type,
+			  unsigned int value, bool is_char);
 extern void tprint_kd_tone(unsigned int ticks, unsigned int count,
 			   unsigned int freq);
 extern void tprint_kd_io_port(unsigned long long port, bool gp,
