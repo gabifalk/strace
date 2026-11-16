@@ -250,6 +250,8 @@ extern void tprint_qcmd_end(void);
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
 extern void tprints_sysret_string(const char *name, const char *str);
+extern void tprint_sysret_xlat_val(unsigned long long val, bool hex);
+extern void tprints_sysret_xlat_sym(const char *sym);
 extern void tprint_sysret_pseudo_rval(void);
 extern void tprint_sysret_interrupted(void);
 extern void tprint_sysret_errno(unsigned long u_error, const char *sym,

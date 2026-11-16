@@ -2885,6 +2885,22 @@ tprints_sysret_string(const char *name, const char *str)
 }
 
 void
+tprint_sysret_xlat_val(unsigned long long val, bool hex)
+{
+	if (hex)
+		PRINT_VAL_X(val);
+	else
+		PRINT_VAL_U(val);
+}
+
+void
+tprints_sysret_xlat_sym(const char *sym)
+{
+	if (sym)
+		tprints_sysret_string("retstr", sym);
+}
+
+void
 tprint_sysret_pseudo_rval(void)
 {
 	tprints_string("?");
