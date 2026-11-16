@@ -253,6 +253,11 @@ extern void tprint_hton_xlat(unsigned long long stored, unsigned long long val,
 extern bool tprint_qcmd_begin(unsigned int qcmd);
 extern void tprint_qcmd_next(void);
 extern void tprint_qcmd_end(void);
+extern void tprint_ioctl_op_begin(unsigned int code);
+extern void tprint_ioctl_op_end(bool unknown, unsigned int dir,
+				unsigned int type, unsigned int nr,
+				unsigned int size,
+				const struct xlat *dir_xlat);
 
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
