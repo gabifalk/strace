@@ -2482,6 +2482,15 @@ tprint_kernel_version(unsigned long version)
 	}
 }
 
+void
+tprint_ifindex(unsigned int ifindex, const char *name)
+{
+	char *str = name ? xasprintf("if_nametoindex(\"%s\")", name) : NULL;
+
+	print_xlat_ex(ifindex, str, XLAT_STYLE_FMT_U);
+	free(str);
+}
+
 /*
  * Start printing a quotactl command; return false if its parts
  * are not to be printed.
