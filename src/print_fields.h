@@ -129,7 +129,8 @@ extern void tprint_newline(void);
 extern void tprints_field_name(const char *name);
 
 /* Print a symbol already selected by the caller, regardless of xlat style. */
-extern void tprints_xlat_const(const char *str);
+extern void tprints_xlat_const(uint64_t val, enum xlat_style style,
+			       const char *str);
 extern void tprints_xlat_sym(const char *str);
 extern void tprints_xlat_dflt(const char *dflt);
 extern void tprint_xlat_flags_begin(uint64_t flags, const char *dflt,
