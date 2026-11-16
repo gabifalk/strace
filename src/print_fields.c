@@ -3092,9 +3092,13 @@ tprints_sysret_result_field(const char *name, bool labeled)
 void
 tprints_sysret_result_field_eq(const char *name)
 {
-	tprint_sysret_result_sep();
-	tprints_string(name);
-	tprints_string("=");
+	if (structured_output) {
+		tprints_sysret_result_field(name, false);
+	} else {
+		tprint_sysret_result_sep();
+		tprints_string(name);
+		tprints_string("=");
+	}
 }
 
 void
