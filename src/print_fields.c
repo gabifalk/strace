@@ -1873,7 +1873,14 @@ tprints_quoted_string(const char *str, unsigned int size, unsigned int style,
 void
 tprint_fract(unsigned int numerator, unsigned int denominator)
 {
-	tprintf_string("%u/%u", numerator, denominator);
+	if (structured_output) {
+		tprints_object_type("fract");
+		tprintf_object_field_string("numerator", "%u", numerator);
+		tprintf_object_field_string("denominator", "%u",
+					    denominator);
+	} else {
+		tprintf_string("%u/%u", numerator, denominator);
+	}
 }
 
 void
@@ -1901,7 +1908,12 @@ tprint_port_range(unsigned int ports)
 void
 tprint_fourcc(unsigned int fourcc, const char *name)
 {
-	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_RAW) {
+	if (structured_output) {
+		tprints_object_type("fourcc");
+		tprintf_object_field_string("raw", "%#x", fourcc);
+		if (name)
+			tprints_object_field_string("sym", name);
+	} else if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_RAW) {
 		PRINT_VAL_X(fourcc);
 	} else {
 		unsigned char a[] = {
