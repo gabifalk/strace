@@ -79,6 +79,8 @@ extern void tprints_fn_begin(const char *name);
 extern void tprint_fn_next(void);
 extern void tprint_fn_end(void);
 
+extern void tprint_arg_inout_exiting_d(int entering_val, int exiting_val);
+
 extern void tprint_bitset_begin(void);
 extern void tprint_bitset_next(void);
 extern void tprint_bitset_end(void);

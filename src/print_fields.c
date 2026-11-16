@@ -497,6 +497,20 @@ tprint_fn_end(void)
 	tprint_color_seq(COLOR_RESET);
 }
 
+/* Values printed on entering and on exiting syscalls. */
+
+void
+tprint_arg_inout_exiting_d(int entering_val, int exiting_val)
+{
+	tprint_indirect_begin();
+	if (entering_val != exiting_val) {
+		PRINT_VAL_D(entering_val);
+		tprint_value_changed();
+	}
+	PRINT_VAL_D(exiting_val);
+	tprint_indirect_end();
+}
+
 /* Text delimiters and markers. */
 
 void
