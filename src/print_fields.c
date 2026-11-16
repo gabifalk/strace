@@ -1601,6 +1601,13 @@ tprints_xlat_dflt_only(unsigned long long val, const char *dflt)
 }
 
 void
+tprint_xval_dflt(unsigned long long val, const char *dflt)
+{
+	PRINT_VAL_X(val);
+	tprints_comment(dflt);
+}
+
+void
 tprint_xlat_flags_begin(uint64_t flags, const char *dflt,
 			enum xlat_style style)
 {
@@ -3258,6 +3265,30 @@ tprint_ioctl_cmd_next(void)
 void
 tprint_ioctl_cmd_end(void)
 {
+	tprint_fn_end();
+}
+
+void
+tprint_bpf_insn_begin(bool jump)
+{
+	tprints_fn_begin(jump ? "BPF_JUMP" : "BPF_STMT");
+}
+
+void
+tprint_bpf_insn_k(void)
+{
+	tprint_fn_next();
+}
+
+void
+tprint_bpf_insn_end(bool jump, unsigned int jt, unsigned int jf)
+{
+	if (jump) {
+		tprint_fn_next();
+		PRINT_VAL_X(jt);
+		tprint_fn_next();
+		PRINT_VAL_X(jf);
+	}
 	tprint_fn_end();
 }
 

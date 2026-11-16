@@ -177,6 +177,7 @@ extern void tprints_xlat_const(uint64_t val, enum xlat_style style,
 extern void tprints_xlat_sym(const char *str);
 extern void tprints_xlat_dflt(const char *dflt);
 extern void tprints_xlat_dflt_only(unsigned long long val, const char *dflt);
+extern void tprint_xval_dflt(unsigned long long val, const char *dflt);
 extern void tprint_xlat_flags_begin(uint64_t flags, const char *dflt,
 				    enum xlat_style style);
 extern void tprints_xlat_flags_sym(const char *sym, uint64_t val,
@@ -282,6 +283,9 @@ extern void tprints_ioctl_cmd(const char *name);
 extern void tprints_ioctl_cmd_begin(const char *name);
 extern void tprint_ioctl_cmd_next(void);
 extern void tprint_ioctl_cmd_end(void);
+extern void tprint_bpf_insn_begin(bool jump);
+extern void tprint_bpf_insn_k(void);
+extern void tprint_bpf_insn_end(bool jump, unsigned int jt, unsigned int jf);
 
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
