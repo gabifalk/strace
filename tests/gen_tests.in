@@ -583,6 +583,7 @@ jsonl-merged-mseal	-e trace=mseal
 jsonl-merged-netlink_kobject_uevent	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-netlink_netfilter	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-netlink_protocol	+jsonl-netlink_sock_diag.sh -e trace=sendto
+jsonl-merged-netlink_route	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-pause	-e trace=pause -e signal=none
 jsonl-merged-pidfd_getfd-yy	-yy -e trace=pidfd_getfd
@@ -631,6 +632,7 @@ jsonl-split-mseal	-e trace=mseal
 jsonl-split-netlink_kobject_uevent	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-netlink_netfilter	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-netlink_protocol	+jsonl-netlink_sock_diag.sh -e trace=sendto
+jsonl-split-netlink_route	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-pause	-e trace=pause -e signal=none
 jsonl-split-pidfd_getfd-yy	-yy -e trace=pidfd_getfd
