@@ -3951,9 +3951,15 @@ tprint_skf_off_end(void)
 
 /* Syscall return values. */
 
+static bool exit_args_lost;
+
 void
 tprint_sysret_begin(void)
 {
+	if (structured_output && exit_args_lost) {
+		tprints_object_field_bool("exit_args_lost", true);
+		exit_args_lost = false;
+	}
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string("=");
 	tprint_color_seq(COLOR_RESET);
@@ -4259,8 +4265,12 @@ tprint_sysret_injected(void)
 void
 tprint_exit_args_lost(void)
 {
-	tprint_space();
-	tprints_string("<unfinished ...>");
+	if (structured_output) {
+		exit_args_lost = true;
+	} else {
+		tprint_space();
+		tprints_string("<unfinished ...>");
+	}
 }
 
 void
