@@ -52,6 +52,8 @@ extern void tprint_extra_data_field_end(unsigned int offset,
 extern void tprint_union_begin(void);
 extern void tprint_union_next(void);
 extern void tprint_union_end(void);
+extern void tprint_anon_union_begin(void);
+extern void tprint_anon_union_end(void);
 extern void tprint_array_begin(void);
 extern void tprint_array_next(void);
 extern void tprint_array_element_next(void);
@@ -274,6 +276,8 @@ extern void tprints_xlat_flags_sym(const char *sym, uint64_t val,
 extern int tprint_xlat_flags_end(uint64_t orig_flags, uint64_t flags,
 				 unsigned int n, const char *dflt,
 				 enum xlat_style style);
+extern void tprint_const_u_commented(unsigned long long val, const char *sym,
+				     const char *dflt);
 
 extern void tprint_rlim(unsigned long long lim, const char *str,
 			bool infinity);
@@ -454,6 +458,10 @@ extern void tprint_io_dump_mmsg_vector_begin(unsigned long long iovlen,
 					     unsigned int index);
 extern void tprint_io_dump_mmsg_vector_end(void);
 extern void tprint_io_dump_mmsg_end(void);
+extern void tprint_vcpu_run_begin(int cpuid);
+extern void tprint_vcpu_run_state_begin(int cpuid, bool after);
+extern void tprint_vcpu_run_state_end(void);
+extern void tprint_vcpu_run_end(void);
 
 # define PRINT_VAL_D(val_)						\
 	do {								\

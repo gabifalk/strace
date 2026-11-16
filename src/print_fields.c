@@ -242,6 +242,18 @@ tprint_union_end(void)
 }
 
 void
+tprint_anon_union_begin(void)
+{
+	tprint_union_begin();
+}
+
+void
+tprint_anon_union_end(void)
+{
+	tprint_union_end();
+}
+
+void
 tprint_array_begin(void)
 {
 	tprint_color_seq(COLOR_PUNCT);
@@ -2327,6 +2339,15 @@ tprint_xlat_flags_end(uint64_t orig_flags, uint64_t flags, unsigned int n,
 	}
 
 	return n;
+}
+
+void
+tprint_const_u_commented(unsigned long long val, const char *sym,
+			 const char *dflt)
+{
+	PRINT_VAL_U(val);
+	if (sym || dflt)
+		tprints_comment(sym ? sym : dflt);
 }
 
 /* Typed values. */
@@ -4655,4 +4676,29 @@ tprint_io_dump_mmsg_end(void)
 		tprint_object_end();
 		tprint_object_field_end();
 	}
+}
+
+void
+tprint_vcpu_run_begin(int cpuid)
+{
+}
+
+void
+tprint_vcpu_run_state_begin(int cpuid, bool after)
+{
+	if (cpuid >= 0)
+		tprintf_string(" VCPU:%d%c ", cpuid, after ? '>' : '<');
+	else
+		tprintf_string(" VCPU%c ", after ? '>' : '<');
+}
+
+void
+tprint_vcpu_run_state_end(void)
+{
+	tprint_newline();
+}
+
+void
+tprint_vcpu_run_end(void)
+{
 }
