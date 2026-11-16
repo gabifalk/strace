@@ -63,6 +63,7 @@ extern void tprint_extra_data_field_end(unsigned int offset,
 					unsigned int size);
 extern void tprint_union_begin(void);
 extern void tprint_union_next(void);
+extern void tprint_union_field_value_end(void);
 extern void tprint_union_end(void);
 extern void tprint_anon_union_begin(void);
 extern void tprint_anon_union_end(void);
