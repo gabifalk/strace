@@ -137,6 +137,7 @@ extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
 extern void tprints_uuid(const char *str);
 extern void tprint_err(long long err, bool negated, const char *name);
 extern void tprint_signal(int nr, const char *name);
+extern void tprint_wait_status(int status, const struct xlat *events);
 extern void tprint_syscall_nr(unsigned long long nr, const char *name,
 			      const char *nr_prefix);
 extern void tprint_secontext(const char *ctx, unsigned int ctx_len,
