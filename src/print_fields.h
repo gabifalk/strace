@@ -276,6 +276,11 @@ extern void tprint_io_dump_iov_begin(void);
 extern void tprint_io_dump_iov_buffer(unsigned long long size,
 				      unsigned int index);
 extern void tprint_io_dump_iov_end(void);
+extern void tprint_io_dump_mmsg_begin(void);
+extern void tprint_io_dump_mmsg_vector_begin(unsigned long long iovlen,
+					     unsigned int index);
+extern void tprint_io_dump_mmsg_vector_end(void);
+extern void tprint_io_dump_mmsg_end(void);
 
 # define PRINT_VAL_D(val_)						\
 	do {								\
