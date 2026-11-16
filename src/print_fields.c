@@ -1105,6 +1105,18 @@ tprint_ioprio(unsigned int ioprio, bool signed_raw, const char *str,
 }
 
 void
+tprint_err(long long err, bool negated, const char *name)
+{
+	if (!name || xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
+		tprintf_string(negated ? "%lld" : "%llu", err);
+	if (!name || xlat_verbose(xlat_verbosity) == XLAT_STYLE_RAW)
+		return;
+	(xlat_verbose(xlat_verbosity) == XLAT_STYLE_ABBREV
+		? tprintf_string : tprintf_comment)("%s%s",
+						    negated ? "-" : "", name);
+}
+
+void
 tprint_signal(int nr, const char *name)
 {
 	if (structured_output) {
