@@ -14,11 +14,23 @@
 # include <stdbool.h>
 # include <stddef.h>
 # include <stdint.h>
+# include <stdio.h>
 # include "xlat.h"
 
 struct tcb;
 
 # define structured_output 0
+
+struct summary_row {
+	const char *syscall;
+	double time_percent;
+	double total_time;
+	double min_time;
+	double max_time;
+	double avg_time;
+	uint64_t calls;
+	uint64_t errors;
+};
 
 /*
  * Keep these declarations in the same order as the non-static
@@ -438,6 +450,11 @@ extern void tprint_relative_timestamp(long long sec, long nsec,
 				      bool with_absolute);
 
 extern void tprint_superseded(int pid, const char *comm, int old_pid);
+extern void tprint_summary_personality(FILE *outf, const char *name);
+extern void tprint_summary(const struct summary_row *rows, size_t nrows,
+			   const struct summary_row *total,
+			   const char *const *columns,
+			   void (*print_table)(void *), void *data);
 extern void tprint_stack_begin(void);
 extern void tprint_stack_frame(const char *binary, const char *symbol,
 			       unsigned long offset, unsigned long address,
