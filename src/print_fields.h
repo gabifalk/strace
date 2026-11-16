@@ -120,12 +120,18 @@ extern void tprint_unavailable_error(const char *msg);
 extern void tprint_shift_begin(void);
 extern void tprint_shift(void);
 extern void tprint_shift_end(void);
+extern void tprints_shift_value(unsigned long long raw, unsigned long long val,
+				const char *shift);
 extern void tprint_flags_begin(void);
 extern void tprint_flags_or(void);
 extern void tprint_flags_end(void);
 extern void tprint_flags_value_begin(unsigned long long raw);
 extern void tprint_flags_value_or(void);
 extern void tprint_flags_value_end(void);
+extern bool tprint_xlat_flags_value_begin(unsigned long long raw);
+extern void tprint_xlat_flags_value_end(void);
+extern void tprints_flags_value_const(unsigned long long val,
+				      const char *sym);
 extern void tprint_plus(void);
 extern void tprint_space(void);
 extern void tprint_newline(void);
