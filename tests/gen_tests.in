@@ -609,6 +609,7 @@ jsonl-merged-nlattr_crypto_user_alg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_dcbmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_ndmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_nlmsgerr	+jsonl-netlink_sock_diag.sh -e trace=sendto
+jsonl-merged-nlattr_rtgenmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-pause	-e trace=pause -e signal=none
 jsonl-merged-pidfd_getfd-yy	-yy -e trace=pidfd_getfd
 jsonl-merged-prctl-dumpable	-e trace=prctl
@@ -683,6 +684,7 @@ jsonl-split-nlattr_crypto_user_alg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_dcbmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_ndmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_nlmsgerr	+jsonl-netlink_sock_diag.sh -e trace=sendto
+jsonl-split-nlattr_rtgenmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-pause	-e trace=pause -e signal=none
 jsonl-split-pidfd_getfd-yy	-yy -e trace=pidfd_getfd
 jsonl-split-prctl-dumpable	-e trace=prctl
