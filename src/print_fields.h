@@ -121,6 +121,8 @@ extern int tprints_quoted_string(const char *str, unsigned int size,
 				 unsigned int style, const char *escape_chars);
 extern void tprint_var_count(unsigned long long addr, unsigned int count,
 			     bool unterminated);
+extern void tprint_numeric_mode(unsigned long long mode);
+extern void tprint_symbolic_mode(unsigned int mode, const char *ifmt);
 extern void tprint_dev_t(unsigned long long dev, unsigned int dev_major,
 			 unsigned int dev_minor);
 extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
