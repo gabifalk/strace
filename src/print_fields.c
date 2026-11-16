@@ -4257,6 +4257,13 @@ tprint_sysret_injected(void)
 }
 
 void
+tprint_exit_args_lost(void)
+{
+	tprint_space();
+	tprints_string("<unfinished ...>");
+}
+
+void
 tprint_event_end(void)
 {
 	tprint_color_seq(COLOR_RESET);
