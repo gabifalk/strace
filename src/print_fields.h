@@ -466,6 +466,8 @@ extern void tprint_instruction_pointer(bool known, unsigned long long ip,
 				       unsigned int wordsize);
 
 extern void tprint_superseded(int pid, const char *comm, int old_pid);
+extern void tprint_personality(int pid, unsigned int personality,
+			       const char *name);
 extern void tprint_summary_personality(FILE *outf, const char *name);
 extern void tprint_summary(unsigned int personality,
 			   const struct summary_row *rows, size_t nrows,

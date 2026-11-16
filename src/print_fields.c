@@ -4609,6 +4609,12 @@ tprint_superseded(int pid, const char *comm, int old_pid)
 }
 
 void
+tprint_personality(int pid, unsigned int personality, const char *name)
+{
+	tprintf_string("[ Process PID=%d runs in %s mode. ]\n", pid, name);
+}
+
+void
 tprint_summary_personality(FILE *outf, const char *name)
 {
 	if (!structured_output)
