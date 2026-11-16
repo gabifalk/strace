@@ -1132,6 +1132,12 @@ tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
 }
 
 void
+tprints_timestamp_comment(const char *str)
+{
+	tprints_comment(str);
+}
+
+void
 tprint_time_t(long long sec, const char *str)
 {
 	if (structured_output) {
