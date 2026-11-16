@@ -222,6 +222,8 @@ extern void tprint_clockid_cpu_end(void);
 extern void tprint_clockid_aux(int clockid, unsigned int index);
 extern void tprint_kernel_version(unsigned long version);
 extern void tprint_ifindex(unsigned int ifindex, const char *name);
+extern void tprint_ip_addr(const char *var_name, bool v6, const void *addr,
+			   unsigned int len, const char *str);
 extern bool tprint_qcmd_begin(unsigned int qcmd);
 extern void tprint_qcmd_next(void);
 extern void tprint_qcmd_end(void);
