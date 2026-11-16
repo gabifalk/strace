@@ -81,6 +81,7 @@ extern void tprint_bitset_begin(void);
 extern void tprint_bitset_next(void);
 extern void tprint_bitset_end(void);
 extern bool tprint_bitset_mask_begin(const void *buf, unsigned int size);
+extern void tprint_bitset_raw_begin(unsigned int raw, bool inverted);
 extern void tprint_bitset_mask_next(void);
 extern void tprint_bitset_mask_end(void);
 extern bool tprint_bitset_words_begin(const void *buf, unsigned int size);
