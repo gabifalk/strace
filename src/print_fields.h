@@ -462,6 +462,8 @@ extern void tprint_timestamp(long long sec, long nsec, const char *format,
 extern void tprint_relative_timestamp(long long sec, long nsec,
 				      unsigned int width, unsigned int scale,
 				      bool with_absolute);
+extern void tprint_instruction_pointer(bool known, unsigned long long ip,
+				       unsigned int wordsize);
 
 extern void tprint_superseded(int pid, const char *comm, int old_pid);
 extern void tprint_summary_personality(FILE *outf, const char *name);
