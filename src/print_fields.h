@@ -286,6 +286,8 @@ extern void tprint_ioctl_cmd_end(void);
 extern void tprint_bpf_insn_begin(bool jump);
 extern void tprint_bpf_insn_k(void);
 extern void tprint_bpf_insn_end(bool jump, unsigned int jt, unsigned int jf);
+extern void tprint_skf_off_begin(unsigned int base, const char *base_name);
+extern void tprint_skf_off_end(void);
 
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
