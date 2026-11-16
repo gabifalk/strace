@@ -2087,6 +2087,12 @@ tprint_ioprio(unsigned int ioprio, bool signed_raw, const char *str,
 }
 
 void
+tprints_namespace(const char *link)
+{
+	tprints_string(link);
+}
+
+void
 tprints_uuid(const char *str)
 {
 	if (structured_output) {
@@ -3010,6 +3016,12 @@ tprint_sysret_value_begin(unsigned long long val, bool hex)
 	}
 }
 
+void
+tprint_sysret_result_start(void)
+{
+	sysret_result_open = false;
+}
+
 static void
 tprint_sysret_result_sep(void)
 {
@@ -3071,6 +3083,22 @@ tprint_sysret_result_end(void)
 		tprints_string(")");
 		color_is_enabled = sysret_result_color;
 	}
+}
+
+void
+tprint_sysret_result_list_begin(void)
+{
+}
+
+void
+tprint_sysret_result_list_next(void)
+{
+	tprints_string(", ");
+}
+
+void
+tprint_sysret_result_list_end(void)
+{
 }
 
 void

@@ -205,6 +205,7 @@ extern void tprint_dev_t(unsigned long long dev, unsigned int dev_major,
 extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
 			  const char *str, const struct xlat *class_xlat,
 			  unsigned int class, unsigned int level);
+extern void tprints_namespace(const char *link);
 extern void tprints_uuid(const char *str);
 extern void tprint_err(long long err, bool negated, const char *name);
 extern void tprint_signal(int nr, const char *name);
@@ -264,10 +265,14 @@ extern void tprints_sysret_xlat_sym(const char *sym);
 extern void tprint_sysret_result_begin(const char *type,
 				       unsigned long long val);
 extern void tprint_sysret_value_begin(unsigned long long val, bool hex);
+extern void tprint_sysret_result_start(void);
 extern void tprints_sysret_result_field(const char *name, bool labeled);
 extern void tprints_sysret_result_note(const char *note);
 extern void tprints_sysret_result_sym(const char *sym);
 extern void tprint_sysret_result_end(void);
+extern void tprint_sysret_result_list_begin(void);
+extern void tprint_sysret_result_list_next(void);
+extern void tprint_sysret_result_list_end(void);
 extern void tprint_sysret_pseudo_rval(void);
 extern void tprint_sysret_interrupted(void);
 extern void tprint_sysret_errno(unsigned long u_error, const char *sym,
