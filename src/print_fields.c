@@ -19,6 +19,22 @@
  * in print_fields.h to match this order.
  */
 
+static void
+tprints_object_field_bytes(const char *field, const char *raw, size_t len)
+{
+	const unsigned char *bytes = (const unsigned char *) raw;
+
+	tprints_object_field_begin(field);
+	tprint_list_begin();
+	for (size_t i = 0; i < len; ++i) {
+		tprint_list_element_begin();
+		tprintf_string("%u", bytes[i]);
+		tprint_list_element_end();
+	}
+	tprint_list_end();
+	tprint_object_field_end();
+}
+
 void
 tprints_object_type(const char *type)
 {
@@ -494,22 +510,45 @@ tprint_associated_info_end(void)
 void
 tprints_fd_info_string(const char *type, const char *str)
 {
-	tprint_associated_info_begin();
-	tprints_string(str);
-	tprint_associated_info_end();
+	if (structured_output) {
+		tprints_object_field_begin("fd_info");
+		tprint_object_begin();
+		tprintf_object_field_string("type", "%s_info", type);
+		tprints_object_field_bytes(strcmp(type, "socket") ? "path"
+								  : "details",
+					   str, strlen(str));
+		tprint_object_end();
+		tprint_object_field_end();
+	} else {
+		tprint_associated_info_begin();
+		tprints_string(str);
+		tprint_associated_info_end();
+	}
 }
 
 void
 tprints_assoc_type_string(const char *type, const char *str, size_t len,
 			  bool deleted)
 {
-	tprint_associated_info_begin();
-	print_quoted_string_ex(str, len,
-			       QUOTE_OMIT_LEADING_TRAILING_QUOTES, "<>");
-	tprint_associated_info_end();
+	if (structured_output && !strcmp(type, "fd_info")) {
+		tprints_object_field_begin(type);
+		tprint_object_begin();
+		tprints_object_type("path_info");
+		tprints_object_field_bytes("path", str, len);
+		if (deleted)
+			tprints_object_field_bool("deleted", true);
+		tprint_object_end();
+		tprint_object_field_end();
+	} else {
+		tprint_associated_info_begin();
+		print_quoted_string_ex(str, len,
+				       QUOTE_OMIT_LEADING_TRAILING_QUOTES,
+				       "<>");
+		tprint_associated_info_end();
 
-	if (deleted)
-		tprints_string("(deleted)");
+		if (deleted)
+			tprints_string("(deleted)");
+	}
 }
 
 void
@@ -757,28 +796,19 @@ tprints_quoted_string(const char *str, unsigned int size, unsigned int style,
 	int rc = 1;
 
 	if (structured_output) {
-		const unsigned char *bytes = (const unsigned char *) str;
 		unsigned int len = size;
 
 		if (style & QUOTE_0_TERMINATED) {
 			len = strnlen(str, size);
 			/* Like string_quote, look one byte ahead. */
-			rc = bytes[len] != '\0';
+			rc = str[len] != '\0';
 		} else if ((style & QUOTE_OMIT_TRAILING_0) && size
-			   && bytes[size - 1] == '\0') {
+			   && str[size - 1] == '\0') {
 			--len;
 			rc = 0;
 		}
 
-		tprints_object_field_begin("value");
-		tprint_list_begin();
-		for (unsigned int i = 0; i < len; ++i) {
-			tprint_list_element_begin();
-			tprintf_string("%u", bytes[i]);
-			tprint_list_element_end();
-		}
-		tprint_list_end();
-		tprint_object_field_end();
+		tprints_object_field_bytes("value", str, len);
 	} else {
 		static char *outstr;
 		static unsigned int outstr_size;
