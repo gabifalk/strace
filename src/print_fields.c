@@ -499,6 +499,43 @@ tprint_fd_set_end(void)
 }
 
 void
+tprint_sigmask_begin(const uint32_t *mask, unsigned int nwords, bool inverted)
+{
+	if (inverted)
+		tprints_string("~");
+	tprints_string("[");
+}
+
+void
+tprint_sigmask_next(void)
+{
+	tprints_string(" ");
+}
+
+void
+tprint_sigmask_end(void)
+{
+	tprints_string("]");
+}
+
+void
+tprint_sigmask_member(unsigned int sig, const char *name)
+{
+	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
+		tprintf_string("%u", sig);
+	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+		tprints_string(" /* ");
+	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_RAW) {
+		if (name)
+			tprints_string(name + 3);
+		else if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
+			tprintf_string("%u", sig);
+	}
+	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+		tprints_string(" */");
+}
+
+void
 tprint_comment_begin(void)
 {
 	tprint_color_seq(COLOR_COMMENT);

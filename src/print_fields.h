@@ -13,6 +13,7 @@
 # include "static_assert.h"
 # include <stdbool.h>
 # include <stddef.h>
+# include <stdint.h>
 # include "xlat.h"
 
 # define structured_output 0
@@ -77,6 +78,11 @@ extern void tprint_bitset_end(void);
 extern void tprint_fd_set_begin(void);
 extern void tprint_fd_set_next(void);
 extern void tprint_fd_set_end(void);
+extern void tprint_sigmask_begin(const uint32_t *mask, unsigned int nwords,
+				 bool inverted);
+extern void tprint_sigmask_next(void);
+extern void tprint_sigmask_end(void);
+extern void tprint_sigmask_member(unsigned int sig, const char *name);
 extern void tprint_comment_begin(void);
 extern void tprint_comment_end(void);
 extern void tprint_dirent_count_begin(unsigned long long addr);
