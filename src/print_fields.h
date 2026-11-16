@@ -417,6 +417,11 @@ extern void tprint_syscall_exit_event_end(void);
 
 extern void tprintf_event_start(const char *type);
 extern void tprints_event_pid(int pid, const char *comm);
+extern void tprint_timestamp(long long sec, long nsec, const char *format,
+			     unsigned int width, unsigned int scale);
+extern void tprint_relative_timestamp(long long sec, long nsec,
+				      unsigned int width, unsigned int scale,
+				      bool with_absolute);
 
 extern void tprint_superseded(int pid, const char *comm, int old_pid);
 extern void tprint_io_dump_begin(void);

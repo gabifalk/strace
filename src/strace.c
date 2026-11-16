@@ -918,20 +918,8 @@ printleader(struct tcb *tcp)
 		struct timespec ts;
 		clock_gettime(CLOCK_REALTIME, &ts);
 
-		time_t local = ts.tv_sec;
-		char str[MAX(sizeof("HH:MM:SS"), sizeof(local) * 3)];
-		struct tm *tm = localtime(&local);
-
-		if (tm)
-			strftime(str, sizeof(str), tflag_format, tm);
-		else
-			xsprintf(str, "%lld", (long long) local);
-		const int width = timescale_width(tflag_scale);
-		if (width)
-			tprintf_string("%s.%0*ld ", str, width,
-				       (long) ts.tv_nsec / (long) tflag_scale);
-		else
-			tprintf_string("%s ", str);
+		tprint_timestamp(ts.tv_sec, ts.tv_nsec, tflag_format,
+				 timescale_width(tflag_scale), tflag_scale);
 	}
 
 	if (rflag) {
@@ -946,14 +934,9 @@ printleader(struct tcb *tcp)
 		ts_sub(&dts, &ts, &ots);
 		ots = ts;
 
-		tprintf_string("%s%6ld",
-			       tflag_format ? "(+" : "", (long) dts.tv_sec);
-		const int width = timescale_width(rflag_scale);
-		if (width) {
-			tprintf_string(".%0*ld", width,
-				       (long) dts.tv_nsec / (long) rflag_scale);
-		}
-		tprints_string(tflag_format ? ") " : " ");
+		tprint_relative_timestamp(dts.tv_sec, dts.tv_nsec,
+					  timescale_width(rflag_scale),
+					  rflag_scale, tflag_format != NULL);
 	}
 
 	if (nflag)
