@@ -54,6 +54,8 @@ extern void tprint_array_element_fetch_failed(unsigned long long addr);
 extern void tprint_array_index_begin(void);
 extern void tprint_array_index_equal(void);
 extern void tprint_array_index_end(void);
+extern void tprints_array_index_const_u(unsigned long long idx,
+					const char *sym);
 extern void tprint_list_begin(void);
 extern void tprint_list_element_begin(void);
 extern void tprint_list_element_end(void);
@@ -135,6 +137,8 @@ extern void tprints_shift_value_xlat_u(unsigned long long raw,
 extern void tprint_shift_value_begin(unsigned long long raw);
 extern void tprint_shift_value_end_u(unsigned int amount);
 extern void tprints_shift_value_end(const char *shift);
+extern void tprint_shift_value_end_xlat(unsigned int amount,
+					const char *shift);
 extern void tprint_flags_begin(void);
 extern void tprint_flags_or(void);
 extern void tprint_flags_element_mark(void);

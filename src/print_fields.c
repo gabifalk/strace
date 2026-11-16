@@ -300,6 +300,15 @@ tprint_array_index_end(void)
 }
 
 void
+tprints_array_index_const_u(unsigned long long idx, const char *sym)
+{
+	if (sym)
+		tprints_string(sym);
+	else
+		PRINT_VAL_U(idx);
+}
+
+void
 tprint_list_begin(void)
 {
 }
@@ -1224,6 +1233,14 @@ tprints_shift_value_end(const char *shift)
 		tprints_string(shift);
 		tprint_shift_end();
 	}
+}
+
+void
+tprint_shift_value_end_xlat(unsigned int amount, const char *shift)
+{
+	tprint_shift();
+	print_xlat_ex(amount, shift, XLAT_STYLE_DEFAULT);
+	tprint_shift_end();
 }
 
 void
