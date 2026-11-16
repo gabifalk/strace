@@ -1543,6 +1543,12 @@ tprints_xlat_dflt(const char *dflt)
 }
 
 void
+tprints_xlat_dflt_only(unsigned long long val, const char *dflt)
+{
+	tprints_string(dflt);
+}
+
+void
 tprint_xlat_flags_begin(uint64_t flags, const char *dflt,
 			enum xlat_style style)
 {
