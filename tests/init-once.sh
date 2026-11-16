@@ -607,6 +607,27 @@ parse_strace_T_time()
 	val=$(LC_ALL=C sed -n \
 		'/nanosleep({.*) = 0 </{s/.*<\([0-9.]*\)>.*/\1/p;q}' "$LOG")
 
+	if [ -z "$val" ]; then
+		# JSONL output: a "duration" value, rendered here as the
+		# traditional seconds.fraction form with "precision" digits.
+		local obj sec nsec prec
+		obj=$(LC_ALL=C sed -n \
+			'/"name": "nanosleep".*"duration": {"type": "duration"/{s/.*"duration": {\([^}]*\)}.*/\1/p;q}' \
+			"$LOG")
+		sec=$(printf '%s\n' "$obj" |
+			LC_ALL=C sed -n 's/.*"seconds": "\([0-9]*\)".*/\1/p')
+		nsec=$(printf '%s\n' "$obj" |
+			LC_ALL=C sed -n 's/.*"nanoseconds": "\([0-9]*\)".*/\1/p')
+		prec=$(printf '%s\n' "$obj" |
+			LC_ALL=C sed -n 's/.*"precision": "\([0-9]*\)".*/\1/p')
+		if [ -n "$sec" ] && [ -n "$nsec" ] && [ -n "$prec" ]; then
+			nsec=$(printf '%09u' "$nsec")
+			val="$sec"
+			[ "$prec" -eq 0 ] ||
+				val="$val.$(printf '%s' "$nsec" | cut -c1-"$prec")"
+		fi
+	fi
+
 	[ -n "$val" ] ||
 		fail_ "nanosleep -T time not found in \"$LOG\""
 	echo "$val"
@@ -645,6 +666,21 @@ check_strace_syscall_time()
 	read_sleep_timing_pair requested program
 
 	strace_t=$(parse_strace_T_time)
+
+	local digits frac
+	case "$opt" in
+		*=s)	digits=0 ;;
+		*=ms)	digits=3 ;;
+		*=ns)	digits=9 ;;
+		*)	digits=6 ;;
+	esac
+	case "$strace_t" in
+		*.*)	frac="${strace_t#*.}" ;;
+		*)	frac= ;;
+	esac
+	[ "${#frac}" -eq "$digits" ] ||
+		fail_ "$STRACE $args syscall time $strace_t has ${#frac} fractional digits, $digits expected"
+
 	timing_compare_sleep "$requested" "$program" "$strace_t" 0 "$opt" ||
 		timing_fail "$requested" "$program" "$strace_t" 0 "$opt" \
 			"$STRACE $args syscall time mismatch"
