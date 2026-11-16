@@ -333,18 +333,30 @@ tprint_pair_begin(void)
 void
 tprint_sockaddr_begin(void)
 {
-	tprint_struct_begin();
+	if (structured_output)
+		tprints_object_type("sockaddr");
+	else
+		tprint_struct_begin();
 }
 
 void
 tprint_sockaddr_family_begin(void)
 {
-	tprints_field_name("sa_family");
+	if (structured_output) {
+		tprints_object_field_begin("family");
+		tprint_object_begin();
+	} else {
+		tprints_field_name("sa_family");
+	}
 }
 
 void
 tprint_sockaddr_family_end(void)
 {
+	if (structured_output) {
+		tprint_object_end();
+		tprint_object_field_end();
+	}
 }
 
 void
