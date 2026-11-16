@@ -86,6 +86,12 @@ extern void tprint_sockaddr_family_begin(void);
 extern void tprint_sockaddr_family_end(void);
 extern void tprint_sockaddr_next(void);
 extern void tprint_sockaddr_end(void);
+extern void tprint_query_list_begin(void);
+extern void tprint_query_list_addr(unsigned long long addr);
+extern void tprint_query_list_truncated(unsigned long long addr);
+extern void tprint_query_list_entry_begin(void);
+extern void tprint_query_list_entry_next(const char *next_name);
+extern void tprint_query_list_end(unsigned int count);
 
 extern void tprints_syscall_name(const char *name);
 extern void tprints_arg_begin(const char *name);
@@ -272,6 +278,7 @@ extern void tprint_space(void);
 extern void tprint_newline(void);
 extern void tprints_field_name(const char *name);
 extern void tprints_unnamed_field_name(const char *name);
+extern void tprints_field_decoded_name(const char *name);
 
 /* Print a symbol already selected by the caller, regardless of xlat style. */
 extern void tprints_xlat_const(uint64_t val, enum xlat_style style,
@@ -396,6 +403,12 @@ extern void tprint_bpf_insn_end(bool jump, unsigned int jt, unsigned int jf);
 extern void tprint_skf_off_begin(unsigned int raw, unsigned int base,
 				 const char *base_name);
 extern void tprint_skf_off_end(void);
+extern void tprint_uring_restriction_op_begin(const struct xlat *xlat,
+					      unsigned int opcode,
+					      const char *dflt);
+extern void tprint_uring_restriction_op_next(void);
+extern void tprint_uring_restriction_op_unknown(unsigned int op);
+extern void tprint_uring_restriction_op_end(void);
 
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
