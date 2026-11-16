@@ -438,6 +438,12 @@ extern void tprint_relative_timestamp(long long sec, long nsec,
 				      bool with_absolute);
 
 extern void tprint_superseded(int pid, const char *comm, int old_pid);
+extern void tprint_stack_begin(void);
+extern void tprint_stack_frame(const char *binary, const char *symbol,
+			       unsigned long offset, unsigned long address,
+			       const char *source_file, int source_line);
+extern void tprint_stack_error(const char *error, unsigned long address);
+extern void tprint_stack_end(void);
 extern void tprint_io_dump_begin(void);
 /* The number of bytes of data in a line of a hex dump. */
 enum { IO_DUMP_LINE_BYTES = 16 };
