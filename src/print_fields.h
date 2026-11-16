@@ -451,7 +451,8 @@ extern void tprint_relative_timestamp(long long sec, long nsec,
 
 extern void tprint_superseded(int pid, const char *comm, int old_pid);
 extern void tprint_summary_personality(FILE *outf, const char *name);
-extern void tprint_summary(const struct summary_row *rows, size_t nrows,
+extern void tprint_summary(unsigned int personality,
+			   const struct summary_row *rows, size_t nrows,
 			   const struct summary_row *total,
 			   const char *const *columns,
 			   void (*print_table)(void *), void *data);
