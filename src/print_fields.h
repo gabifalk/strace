@@ -84,6 +84,8 @@ extern void tprints_fn_begin(const char *name);
 extern void tprint_fn_next(void);
 extern void tprint_fn_end(void);
 
+extern void tprint_arg_exiting_changed_begin(unsigned int index,
+					     const char *name);
 extern void tprint_arg_changed(void);
 extern void tprint_arg_inout(void);
 extern void tprints_arg_inout_entering_d(unsigned int index, const char *name,

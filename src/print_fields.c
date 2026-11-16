@@ -519,6 +519,17 @@ tprint_fn_end(void)
 /* Values printed on entering and on exiting syscalls. */
 
 void
+tprint_arg_exiting_changed_begin(unsigned int index, const char *name)
+{
+	if (structured_output) {
+		tprints_arg_next_name_at(index, name);
+		tprint_arg_changed();
+	} else {
+		tprint_value_changed();
+	}
+}
+
+void
 tprint_arg_changed(void)
 {
 }
