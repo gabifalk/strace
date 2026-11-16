@@ -758,6 +758,11 @@ tprint_struct_mark_split(void)
 }
 
 void
+tprint_split_struct_entering_u(const char *name, unsigned long long val)
+{
+}
+
+void
 tprints_field_exiting_name(const char *name)
 {
 	if (structured_output)
@@ -817,6 +822,18 @@ tprints_field_repeated_u(const char *name, unsigned long long val)
 		tprint_struct_next();
 		tprints_field_name(name);
 		PRINT_VAL_U(val);
+	}
+}
+
+void
+tprints_field_inout_u(const char *name, unsigned long long entering_val,
+		      unsigned long long exiting_val)
+{
+	tprints_field_name(name);
+	PRINT_VAL_U(entering_val);
+	if (entering_val != exiting_val) {
+		tprint_value_changed();
+		PRINT_VAL_U(exiting_val);
 	}
 }
 

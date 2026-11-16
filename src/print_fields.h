@@ -117,6 +117,8 @@ extern void tprint_struct_exiting_changed_next(void);
 extern void tprint_struct_exiting_abandon(void);
 extern void tprint_struct_exiting_abandon_more_data(void);
 extern void tprint_struct_mark_split(void);
+extern void tprint_split_struct_entering_u(const char *name,
+					   unsigned long long val);
 extern void tprints_field_exiting_name(const char *name);
 extern bool tprints_field_exiting_value(const char *name, bool on_entering,
 					bool changed);
@@ -127,6 +129,9 @@ extern void tprints_field_exiting_u(const char *name,
 				    unsigned long long exiting_val);
 extern void tprints_field_repeated_u(const char *name,
 				     unsigned long long val);
+extern void tprints_field_inout_u(const char *name,
+				  unsigned long long entering_val,
+				  unsigned long long exiting_val);
 extern void tprint_addr_exiting(unsigned long long entering_addr,
 				unsigned long long exiting_addr);
 extern void tprint_ifc_len(int len, unsigned int ifreq_count);
