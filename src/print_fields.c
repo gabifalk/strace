@@ -3010,6 +3010,24 @@ tprints_ioctl_cmd(const char *name)
 	tprints_string(name);
 }
 
+void
+tprints_ioctl_cmd_begin(const char *name)
+{
+	tprints_fn_begin(name);
+}
+
+void
+tprint_ioctl_cmd_next(void)
+{
+	tprint_fn_next();
+}
+
+void
+tprint_ioctl_cmd_end(void)
+{
+	tprint_fn_end();
+}
+
 /* Syscall return values. */
 
 void
