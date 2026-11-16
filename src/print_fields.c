@@ -463,6 +463,18 @@ tprint_comment_end(void)
 }
 
 void
+tprint_dirent_count_begin(unsigned long long addr)
+{
+	printaddr64(addr);
+}
+
+void
+tprint_dirent_count_end(unsigned int count, bool truncated)
+{
+	tprintf_comment("%u%s entries", count, truncated ? "+" : "");
+}
+
+void
 tprint_indirect_begin(void)
 {
 	tprint_color_seq(COLOR_PUNCT);

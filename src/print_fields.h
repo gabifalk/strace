@@ -74,6 +74,8 @@ extern void tprint_bitset_next(void);
 extern void tprint_bitset_end(void);
 extern void tprint_comment_begin(void);
 extern void tprint_comment_end(void);
+extern void tprint_dirent_count_begin(unsigned long long addr);
+extern void tprint_dirent_count_end(unsigned int count, bool truncated);
 extern void tprint_indirect_begin(void);
 extern void tprint_indirect_end(void);
 extern void tprint_attribute_begin(void);
