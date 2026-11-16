@@ -103,6 +103,15 @@ extern void tprint_indirect_inout_exiting_u(unsigned int index,
 					    const char *name, bool fetched,
 					    unsigned long long entering_val,
 					    unsigned long long exiting_val);
+extern void tprint_struct_exiting_next(void);
+extern void tprint_struct_exiting_changed_next(void);
+extern void tprint_struct_exiting_abandon(void);
+extern void tprints_field_exiting_name(const char *name);
+extern void tprints_field_exiting_d(const char *name, long long entering_val,
+				    long long exiting_val);
+extern void tprints_field_exiting_u(const char *name,
+				    unsigned long long entering_val,
+				    unsigned long long exiting_val);
 
 extern void tprint_bitset_begin(void);
 extern void tprint_bitset_next(void);
