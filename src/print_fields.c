@@ -1131,6 +1131,15 @@ tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
 	tprint_space();
 }
 
+void
+tprint_ticks(unsigned long long val, long freq, unsigned int precision)
+{
+	PRINT_VAL_U(val);
+	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_RAW
+	    && freq > 0 && val > 0)
+		print_ticks_comment(val, freq, precision, false);
+}
+
 /* Syscall return values. */
 
 void
