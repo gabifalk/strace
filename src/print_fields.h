@@ -415,6 +415,7 @@ extern void tprint_event_end(void);
 extern void tprint_syscall_exit_line_end(void);
 extern void tprint_syscall_exit_event_end(void);
 
+extern void tprint_superseded(int old_pid);
 extern void tprint_io_dump_begin(void);
 /* The number of bytes of data in a line of a hex dump. */
 enum { IO_DUMP_LINE_BYTES = 16 };

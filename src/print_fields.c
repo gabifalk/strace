@@ -4299,6 +4299,12 @@ tprint_syscall_exit_event_end(void)
 
 /* Other events and data dumps. */
 
+void
+tprint_superseded(int old_pid)
+{
+	tprintf_string("+++ superseded by execve in pid %d +++", old_pid);
+}
+
 static struct {
 	bool iov;
 	bool mmsg;
