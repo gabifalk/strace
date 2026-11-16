@@ -1027,6 +1027,31 @@ tprint_var_count(unsigned long long addr, unsigned int count,
 	}
 }
 
+void
+tprint_secontext(const char *ctx, unsigned int ctx_len,
+		 const char *expected, unsigned int expected_len,
+		 unsigned int style)
+{
+	tprint_space();
+	tprint_attribute_begin();
+	print_quoted_string_ex(ctx, ctx_len, style, "[]!");
+	if (expected) {
+		tprints_string("!!");
+		print_quoted_string_ex(expected, expected_len, style, "[]!");
+	}
+	tprint_attribute_end();
+}
+
+void
+tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
+		     unsigned int style)
+{
+	tprint_attribute_begin();
+	print_quoted_string_ex(ctx, ctx_len, style, "[]!");
+	tprint_attribute_end();
+	tprint_space();
+}
+
 /* Syscall return values. */
 
 void
