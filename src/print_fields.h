@@ -139,6 +139,10 @@ extern bool tprint_xlat_flags_value_begin(unsigned long long raw);
 extern void tprint_xlat_flags_value_end(void);
 extern void tprints_flags_value_const(unsigned long long val,
 				      const char *sym);
+extern void tprint_flags_with_value_begin(uint64_t raw, uint64_t flags,
+					  const struct xlat *xlat,
+					  const char *dflt);
+extern void tprint_flags_with_value_end(uint64_t flags);
 extern void tprint_plus(void);
 extern void tprint_space(void);
 extern void tprint_newline(void);
