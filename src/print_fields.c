@@ -680,6 +680,26 @@ tprint_struct_entering_end_next(void)
 }
 
 void
+tprints_struct_deferred_entering_begin(const char *field)
+{
+	if (!structured_output) {
+		tprint_struct_begin();
+		tprints_field_name(field);
+	}
+}
+
+void
+tprints_struct_deferred_exiting_begin(unsigned int index, const char *name,
+				      const char *field)
+{
+	if (structured_output) {
+		tprints_arg_next_name_at(index, name);
+		tprint_struct_begin();
+		tprints_field_name(field);
+	}
+}
+
+void
 tprint_struct_exiting_begin(unsigned int index, const char *name)
 {
 	if (structured_output) {
@@ -746,6 +766,15 @@ tprints_field_exiting_name(const char *name)
 		tprint_value_changed();
 }
 
+bool
+tprints_field_exiting_value(const char *name, bool on_entering, bool changed)
+{
+	if (on_entering && changed)
+		tprint_value_changed();
+
+	return !on_entering || changed;
+}
+
 void
 tprints_field_exiting_d(const char *name, long long entering_val,
 			long long exiting_val)
@@ -779,6 +808,29 @@ tprints_field_repeated_u(const char *name, unsigned long long val)
 		tprint_struct_next();
 		tprints_field_name(name);
 		PRINT_VAL_U(val);
+	}
+}
+
+void
+tprint_addr_exiting(unsigned long long entering_addr,
+		    unsigned long long exiting_addr)
+{
+	printaddr64(entering_addr);
+	if (entering_addr != exiting_addr) {
+		tprint_value_changed();
+		printaddr64(exiting_addr);
+	}
+}
+
+void
+tprint_ifc_len(int len, unsigned int ifreq_count)
+{
+	PRINT_VAL_D(len);
+	if (ifreq_count) {
+		tprint_comment_begin();
+		PRINT_VAL_U(ifreq_count);
+		tprints_string(" * sizeof(struct ifreq)");
+		tprint_comment_end();
 	}
 }
 
