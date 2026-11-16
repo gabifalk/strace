@@ -19,7 +19,83 @@
 
 struct tcb;
 
-# define structured_output 0
+# define JSON_STACK_MAX 64
+
+enum json_container_type {
+	JSON_CONTAINER_OBJECT = 0,
+	JSON_CONTAINER_ARRAY,
+};
+
+struct json_stack_frame {
+	enum json_container_type type;
+	bool needs_sep;
+	bool pending_open;
+	bool struct_fields;
+	bool truncated;
+	bool split;
+	bool fetch_failed;
+	bool fields_ended;
+	bool flags_element;
+	unsigned long long fetch_failed_addr;
+	const char *decode_error;
+};
+
+struct json_stack {
+	unsigned int depth;
+	struct json_stack_frame stack[JSON_STACK_MAX];
+};
+
+# define JSON_OBJ_BEGIN "{"
+# define JSON_OBJ_END "}"
+# define JSON_ARR_BEGIN "["
+# define JSON_ARR_END "]"
+# define JSON_SEP ", "
+# define JSON_FIELD_SEP ": "
+# define JSON_NULL "null"
+# define JSON_TRUE "true"
+# define JSON_FALSE "false"
+
+struct arg_capture;
+
+struct structured_output_data {
+	struct json_stack state;
+	bool arg_open;
+	unsigned int arg_open_depth;
+	unsigned int arg_index;
+
+	/* Whether an ioctl op's "cmds" array is currently open. */
+	bool ioctl_cmds_open;
+	/* Whether the "fields" object of a sockaddr is open. */
+	bool sockaddr_fields;
+	/* Whether the "extra_data" field object is open. */
+	bool extra_data_field;
+	/* Whether a field object of the return value result is open. */
+	bool sysret_result_field_open;
+	/* Whether the "fields" object of a restriction opcode is open. */
+	bool uring_restriction_op_fields;
+	bool exit_args_lost;
+	bool query_list_truncated;
+	unsigned long long query_list_truncated_addr;
+
+	bool merged;
+	/* The security context of the process the next event is about. */
+	char *pid_secontext;
+	unsigned int pid_secontext_len;
+	struct structured_time {
+		bool set;
+		long long sec;
+		long nsec;
+		unsigned int precision;
+	} timestamp, relative_timestamp;
+	/* The instruction pointer of the next event, empty when not set. */
+	char ip[sizeof("????????????????")];
+	/* Per-tracee capture context, or NULL when not capturing. */
+	struct arg_capture *capture;
+	/* Arguments of the current event tampered with by poke. */
+	unsigned int injected_args;
+};
+
+extern struct structured_output_data *structured_output;
 
 struct summary_row {
 	const char *syscall;
@@ -43,6 +119,8 @@ struct summary_row {
  * in the appropriate group there first.
  */
 
+extern void json_print_quoted_string_begin(void);
+extern void json_print_quoted_string_end(void);
 extern void tprints_object_type(const char *type);
 extern void tprintf_object_field_string(const char *field, const char *fmt, ...)
 	ATTRIBUTE_FORMAT((printf, 2, 3));
@@ -51,7 +129,13 @@ extern void tprint_object_end(void);
 extern void tprint_type_const(void);
 extern void tprints_object_field_begin(const char *field);
 extern void tprint_object_field_end(void);
+extern void tprints_object_field_string(const char *field, const char *s);
+extern void tprints_object_field_bool(const char *field, bool val);
 extern void tprints_string_value(const char *str);
+extern void tprintv_string_value(const char *fmt, va_list args)
+	ATTRIBUTE_FORMAT((printf, 1, 0));
+extern void tprintf_string_value(const char *fmt, ...)
+	ATTRIBUTE_FORMAT((printf, 1, 2));
 
 extern void tprint_struct_begin(void);
 extern void tprint_struct_next(void);
@@ -100,7 +184,13 @@ extern void tprint_query_list_entry_next(const char *next_name);
 extern void tprint_query_list_end(unsigned int count);
 
 extern void tprints_syscall_name(const char *name);
-extern void tprints_arg_begin(const char *name);
+extern void tprints_arg_begin(const char *name, unsigned long long scno,
+			      unsigned int personality, bool entering,
+			      int pid, int entering_pid, const char *comm);
+struct arg_capture;
+extern void structured_capture_begin(struct arg_capture *,
+				     unsigned int arg_index_start);
+extern void structured_capture_end(void);
 extern void tprint_arg_next(void);
 extern void tprint_arg_skip(void);
 extern void tprint_arg_end(void);
@@ -378,6 +468,7 @@ extern void tprint_ax25_addr(const void *call, unsigned int size,
 extern void tprint_net_uint(const void *raw, unsigned int size,
 			    unsigned long long val);
 extern void tprint_net_port(const void *raw, unsigned int port);
+extern void tprints_object_field_null(const char *field);
 extern void tprint_net_xval(const void *raw, unsigned int size,
 			    const struct xlat *xlat, unsigned long long val,
 			    const char *dflt);
@@ -512,6 +603,7 @@ extern void tprint_io_dump_mmsg_vector_begin(unsigned long long iovlen,
 					     unsigned int index);
 extern void tprint_io_dump_mmsg_vector_end(void);
 extern void tprint_io_dump_mmsg_end(void);
+extern void trad_prints(const char *s);
 extern void tprint_vcpu_run_begin(int cpuid);
 extern void tprint_vcpu_run_state_begin(int cpuid, bool after);
 extern void tprint_vcpu_run_state_end(void);

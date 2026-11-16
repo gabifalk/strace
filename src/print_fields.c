@@ -40,67 +40,349 @@ tprints_object_field_bytes(const char *field, const char *raw, size_t len)
 	tprint_object_field_end();
 }
 
+struct structured_output_data *structured_output = NULL;
+
+static const char *
+json_container_type_name(enum json_container_type type)
+{
+	switch (type) {
+	case JSON_CONTAINER_OBJECT:
+		return "object";
+	case JSON_CONTAINER_ARRAY:
+		return "array";
+	default:
+		return "unknown";
+	}
+}
+
+static void
+json_stack_push(enum json_container_type type)
+{
+	if (!structured_output)
+		return;
+
+	if (structured_output->state.depth >= JSON_STACK_MAX)
+		error_func_msg_and_die("structured output stack overflow"
+				       " (limit=%u)", JSON_STACK_MAX);
+
+	unsigned int depth = structured_output->state.depth;
+	structured_output->state.stack[depth] =
+		(struct json_stack_frame) { .type = type };
+	structured_output->state.depth++;
+}
+
+static void
+json_stack_pop(void)
+{
+	if (!structured_output)
+		return;
+
+	if (structured_output->state.depth == 0)
+		error_func_msg_and_die("structured output stack underflow");
+
+	structured_output->state.depth--;
+}
+
+/* The innermost open container, or NULL when there is none. */
+static struct json_stack_frame *
+json_top(void)
+{
+	if (!structured_output || structured_output->state.depth == 0)
+		return NULL;
+
+	return &structured_output->state.stack
+		[structured_output->state.depth - 1];
+}
+
+static enum json_container_type
+json_stack_top_type(void)
+{
+	const struct json_stack_frame *top = json_top();
+
+	return top ? top->type : JSON_CONTAINER_OBJECT;
+}
+
+static void
+json_stack_set_needs_sep(enum json_container_type type)
+{
+	struct json_stack_frame *top = json_top();
+
+	if (!top)
+		error_func_msg_and_die("tried to enable %s separator"
+				       " on an empty stack",
+				       json_container_type_name(type));
+
+	if (top->type != type)
+		error_func_msg_and_die("tried to enable %s separator"
+				       " but the context is %s",
+				       json_container_type_name(type),
+				       json_container_type_name(top->type));
+
+	top->needs_sep = true;
+}
+
+static bool
+json_stack_needs_sep(enum json_container_type type)
+{
+	const struct json_stack_frame *top = json_top();
+
+	if (!top)
+		error_func_msg_and_die("tried to query %s separator"
+				       " on an empty stack",
+				       json_container_type_name(type));
+
+	if (top->type != type)
+		error_func_msg_and_die("tried to print %s separator"
+				       " but the context is %s",
+				       json_container_type_name(type),
+				       json_container_type_name(top->type));
+
+	return top->needs_sep;
+}
+
+/*
+ * Mark the top container as truncated; an array element that has not been
+ * opened yet marks the array instead, and is then dropped.
+ */
+static void
+json_stack_mark_truncated(void)
+{
+	struct json_stack_frame *top = json_top();
+
+	if (!top)
+		error_func_msg_and_die("tried to mark truncation"
+				       " on an empty stack");
+
+	if (top->pending_open)
+		--top;
+	top->truncated = true;
+}
+
+static void
+json_stack_reset(void)
+{
+	if (!structured_output)
+		return;
+
+	structured_output->state.depth = 0;
+	/* What was open in the abandoned containers is gone with them. */
+	structured_output->ioctl_cmds_open = false;
+	structured_output->sockaddr_fields = false;
+	structured_output->extra_data_field = false;
+	structured_output->sysret_result_field_open = false;
+	structured_output->uring_restriction_op_fields = false;
+}
+
+void
+json_print_quoted_string_begin(void)
+{
+	if (!structured_output)
+		return;
+
+	tprints_string("\"");
+}
+
+void
+json_print_quoted_string_end(void)
+{
+	if (!structured_output)
+		return;
+
+	tprints_string("\"");
+}
+
 void
 tprints_object_type(const char *type)
 {
-	(void) type;
+	if (structured_output)
+		tprints_object_field_string("type", type);
 }
 
+/*
+ * ioctl command identifiers.  In structured output an ioctl op carries an
+ * optional "cmds" array of ioctl_cmd value objects; the array is opened
+ * lazily on the first command so it is absent when no command resolves.
+ * Traditional output is unchanged: the command name(s), joined with " or ".
+ */
+static void
+tprint_ioctl_cmds_lazy_open(void)
+{
+	if (structured_output->ioctl_cmds_open)
+		return;
+	tprints_object_field_begin("cmds");
+	tprint_list_begin();
+	structured_output->ioctl_cmds_open = true;
+}
+
+ATTRIBUTE_FORMAT((printf, 2, 3))
 void
 tprintf_object_field_string(const char *field, const char *fmt, ...)
 {
 	va_list args;
 
-	(void) field;
 	va_start(args, fmt);
-	tvprintf(fmt, args);
+	if (structured_output) {
+		tprints_object_field_begin(field);
+		tprintv_string_value(fmt, args);
+		tprint_object_field_end();
+	} else {
+		tvprintf(fmt, args);
+	}
 	va_end(args);
+}
+
+static void
+json_stack_flush_array_sep(void)
+{
+	struct json_stack_frame *top = json_top();
+
+	if (!top || top->type != JSON_CONTAINER_ARRAY || !top->needs_sep)
+		return;
+
+	tprints_string(JSON_SEP);
+	top->needs_sep = false;
 }
 
 void
 tprint_object_begin(void)
 {
+	if (structured_output) {
+		const struct json_stack_frame *top = json_top();
+		const bool element =
+			top && top->type == JSON_CONTAINER_ARRAY;
+
+		if (!element) {
+			json_stack_flush_array_sep();
+			tprints_string(JSON_OBJ_BEGIN);
+		}
+		json_stack_push(JSON_CONTAINER_OBJECT);
+		json_top()->pending_open = element;
+	}
+}
+
+/*
+ * An object that is an element of an array is opened, along with the
+ * separator before it, only when something is printed into it, so that an
+ * element nothing is printed into is omitted from the array.
+ */
+static void
+json_stack_open_pending(void)
+{
+	struct json_stack_frame *top = json_top();
+
+	if (!top || !top->pending_open)
+		return;
+
+	/* The separator belongs to the enclosing array. */
+	--structured_output->state.depth;
+	json_stack_flush_array_sep();
+	++structured_output->state.depth;
+	tprints_string(JSON_OBJ_BEGIN);
+	top->pending_open = false;
 }
 
 void
 tprint_object_end(void)
 {
+	if (structured_output) {
+		const struct json_stack_frame *const top = json_top();
+
+		if (!top || top->type != JSON_CONTAINER_OBJECT)
+			error_func_msg_and_die("structured output object"
+					       " end outside of an object");
+		if (top->pending_open) {
+			if (!top->decode_error && !top->fetch_failed) {
+				json_stack_pop();
+				return;
+			}
+			json_stack_open_pending();
+		}
+		if (top->truncated)
+			tprints_object_field_bool("truncated", true);
+		json_stack_pop();
+		tprints_string(JSON_OBJ_END);
+	}
 }
 
 void
 tprint_type_const(void)
 {
+	if (structured_output)
+		tprints_object_field_string("type", "const");
 }
 
 void
 tprints_object_field_begin(const char *field)
 {
-	(void) field;
+	if (!structured_output)
+		return;
+
+	if (structured_output->state.depth == 0
+	    || json_stack_top_type() != JSON_CONTAINER_OBJECT)
+		error_func_msg_and_die("structured output field \"%s\" outside"
+				       " of an object", field);
+
+	json_stack_open_pending();
+	if (json_stack_needs_sep(JSON_CONTAINER_OBJECT))
+		tprints_string(JSON_SEP);
+
+	tprintf_string("\"%s\"", field);
+	tprints_string(JSON_FIELD_SEP);
 }
 
 void
 tprint_object_field_end(void)
 {
+	if (structured_output)
+		json_stack_set_needs_sep(JSON_CONTAINER_OBJECT);
 }
 
-static void
+void
 tprints_object_field_string(const char *field, const char *s)
 {
-	(void) field;
-	tprints_string(s);
+	tprints_object_field_begin(field);
+	tprints_string_value(s);
+	tprint_object_field_end();
 }
 
-static void
+void
 tprints_object_field_bool(const char *field, bool val)
 {
-	(void) field;
-	(void) val;
+	if (!structured_output)
+		return;
+
+	tprints_object_field_begin(field);
+	tprints_string(val ? JSON_TRUE : JSON_FALSE);
+	tprint_object_field_end();
 }
 
 void
 tprints_string_value(const char *str)
 {
+	if (structured_output)
+		json_print_quoted_string_begin();
 	tprints_string(str);
+	if (structured_output)
+		json_print_quoted_string_end();
+}
+
+ATTRIBUTE_FORMAT((printf, 1, 0))
+void
+tprintv_string_value(const char *fmt, va_list args)
+{
+	json_print_quoted_string_begin();
+	tvprintf(fmt, args);
+	json_print_quoted_string_end();
+}
+
+ATTRIBUTE_FORMAT((printf, 1, 2))
+void
+tprintf_string_value(const char *fmt, ...)
+{
+	va_list args;
+	va_start(args, fmt);
+	tprintv_string_value(fmt, args);
+	va_end(args);
 }
 
 /* Aggregate framing. */
@@ -108,33 +390,101 @@ tprints_string_value(const char *str)
 void
 tprint_struct_begin(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("{");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		tprints_object_field_begin("type");
+		tprintf_string_value("%s", "struct");
+		tprint_object_field_end();
+		tprints_object_field_begin("fields");
+		tprint_object_begin();
+		json_top()->struct_fields = true;
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("{");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
+}
+
+static void
+json_close_struct_field(void)
+{
+	const struct json_stack_frame *top = json_top();
+
+	if (top && !top->struct_fields)
+		tprint_object_end();
 }
 
 void
 tprint_struct_next(void)
 {
+	if (structured_output) {
+		json_close_struct_field();
+		json_stack_set_needs_sep(JSON_CONTAINER_OBJECT);
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string(", ");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
+}
+
+static void
+json_end_struct_fields(void)
+{
+	struct json_stack_frame *top = json_top();
+	struct json_stack_frame f = { 0 };
+
+	if (top) {
+		f = *top;
+		/* "truncated" goes beside "fields", not into them. */
+		top->truncated = false;
+	}
 	tprint_object_end();
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string(", ");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (f.truncated)
+		tprints_object_field_bool("truncated", true);
+	if (f.split)
+		tprints_object_field_bool("split", true);
+	if (f.fetch_failed)
+		tprintf_object_field_string("fetch_failed_addr", "%#llx",
+					    f.fetch_failed_addr);
+	if (f.decode_error)
+		tprints_object_field_string("decode_error", f.decode_error);
 }
 
 bool
 tprint_struct_fields_end(void)
 {
-	return false;
+	if (!structured_output)
+		return false;
+
+	struct json_stack *state = &structured_output->state;
+
+	if (state->depth > 1 && !state->stack[state->depth - 1].struct_fields
+	    && state->stack[state->depth - 2].struct_fields)
+		json_close_struct_field();
+	if (!state->depth || !state->stack[state->depth - 1].struct_fields)
+		return false;
+
+	json_end_struct_fields();
+	state->stack[state->depth - 1].fields_ended = true;
+	return true;
 }
 
 void
 tprint_struct_end(void)
 {
-	tprint_object_end();
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("}");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		struct json_stack_frame *top = json_top();
+
+		if (top && top->fields_ended) {
+			top->fields_ended = false;
+		} else {
+			json_close_struct_field();
+			json_end_struct_fields();
+		}
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("}");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
@@ -149,7 +499,15 @@ tprint_struct_addr(unsigned long long addr)
 void
 tprint_struct_decode_error(const char *msg)
 {
-	tprints_comment(msg);
+	if (structured_output) {
+		json_close_struct_field();
+		struct json_stack_frame *top = json_top();
+
+		if (top)
+			top->decode_error = msg;
+	} else {
+		tprints_comment(msg);
+	}
 }
 
 void
@@ -161,14 +519,13 @@ tprint_struct_rest_unavailable(void)
 		tprint_unavailable();
 }
 
-static bool extra_data_field;
-
 void
 tprint_extra_data_begin(unsigned int offset, unsigned int size)
 {
 	if (structured_output) {
-		extra_data_field = tprint_struct_fields_end();
-		if (extra_data_field) {
+		structured_output->extra_data_field =
+			tprint_struct_fields_end();
+		if (structured_output->extra_data_field) {
 			tprints_object_field_begin("extra_data");
 			tprint_object_begin();
 		}
@@ -187,10 +544,10 @@ tprint_extra_data_end(bool truncated)
 	if (structured_output) {
 		if (truncated)
 			tprints_object_field_bool("truncated", true);
-		if (extra_data_field) {
+		if (structured_output->extra_data_field) {
 			tprint_object_end();
 			tprint_object_field_end();
-			extra_data_field = false;
+			structured_output->extra_data_field = false;
 		}
 	} else if (truncated) {
 		tprint_more_data_follows();
@@ -218,32 +575,32 @@ tprint_extra_data_field_end(unsigned int offset, unsigned int size)
 void
 tprint_union_begin(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("{");
-	tprint_color_seq(COLOR_ARGVAL);
+	tprint_struct_begin();
 }
 
 void
 tprint_union_next(void)
 {
-	tprint_object_end();
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string(", ");
-	tprint_color_seq(COLOR_ARGVAL);
+	tprint_struct_next();
 }
 
 void
 tprint_union_field_value_end(void)
 {
+	if (!structured_output)
+		return;
+
+	const struct json_stack *state = &structured_output->state;
+
+	if (state->depth > 1
+	    && !state->stack[state->depth - 2].struct_fields)
+		tprint_object_end();
 }
 
 void
 tprint_union_end(void)
 {
-	tprint_object_end();
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("}");
-	tprint_color_seq(COLOR_ARGVAL);
+	tprint_struct_end();
 }
 
 void
@@ -263,17 +620,27 @@ tprint_anon_union_end(void)
 void
 tprint_array_begin(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("[");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		tprints_object_field_string("type", "array");
+		tprints_object_field_begin("elems");
+		tprint_list_begin();
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("[");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
 tprint_array_next(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string(", ");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		json_stack_set_needs_sep(JSON_CONTAINER_ARRAY);
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string(", ");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
@@ -287,14 +654,51 @@ tprint_array_element_next(void)
 void
 tprint_array_end(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("]");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		bool truncated = false;
+		bool fetch_failed = false;
+		unsigned long long fetch_failed_addr = 0;
+
+		const struct json_stack_frame *top = json_top();
+
+		if (top) {
+			truncated = top->truncated;
+			fetch_failed = top->fetch_failed;
+			fetch_failed_addr = top->fetch_failed_addr;
+		}
+		tprint_list_end();
+		tprint_object_field_end();
+		if (truncated)
+			tprints_object_field_bool("truncated", true);
+		if (fetch_failed) {
+			tprints_object_field_begin("fetch_failed_addr");
+			tprintf_string_value("%#llx", fetch_failed_addr);
+			tprint_object_field_end();
+		}
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("]");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
 tprint_array_element_fetch_failed(unsigned long long addr)
 {
+	if (structured_output) {
+		if (structured_output->state.depth == 0
+		    || json_stack_top_type() != JSON_CONTAINER_ARRAY)
+			error_func_msg_and_die("structured output array element"
+					       " fetch failure outside of"
+					       " an array");
+
+		struct json_stack_frame *top = json_top();
+
+		top->fetch_failed = true;
+		top->fetch_failed_addr = addr;
+		return;
+	}
+
 	tprint_more_data_follows();
 	printaddr_comment(addr);
 }
@@ -354,21 +758,44 @@ tprints_array_index_const_u(unsigned long long idx, const char *sym)
 void
 tprint_list_begin(void)
 {
+	if (!structured_output)
+		return;
+
+	tprints_string(JSON_ARR_BEGIN);
+	json_stack_push(JSON_CONTAINER_ARRAY);
 }
 
 void
 tprint_list_element_begin(void)
 {
+	if (!structured_output)
+		return;
+
+	if (json_stack_needs_sep(JSON_CONTAINER_ARRAY))
+		json_stack_flush_array_sep();
 }
 
 void
 tprint_list_element_end(void)
 {
+	if (!structured_output)
+		return;
+
+	json_stack_set_needs_sep(JSON_CONTAINER_ARRAY);
 }
 
 void
 tprint_list_end(void)
 {
+	if (!structured_output)
+		return;
+
+	if (structured_output->state.depth == 0
+	    || json_stack_top_type() != JSON_CONTAINER_ARRAY)
+		error_func_msg_and_die("structured output array"
+				       " end outside of an array");
+	tprints_string(JSON_ARR_END);
+	json_stack_pop();
 }
 
 void
@@ -415,23 +842,35 @@ tprint_sockaddr_family_end(void)
 void
 tprint_sockaddr_next(void)
 {
-	tprint_struct_next();
+	if (structured_output) {
+		tprints_object_field_begin("fields");
+		tprint_object_begin();
+		json_top()->struct_fields = true;
+		structured_output->sockaddr_fields = true;
+	} else {
+		tprint_struct_next();
+	}
 }
 
 void
 tprint_sockaddr_end(void)
 {
-	tprint_struct_end();
+	if (structured_output) {
+		if (structured_output->sockaddr_fields) {
+			json_close_struct_field();
+			json_end_struct_fields();
+			structured_output->sockaddr_fields = false;
+		}
+	} else {
+		tprint_struct_end();
+	}
 }
-
-static bool query_list_truncated;
-static unsigned long long query_list_truncated_addr;
 
 void
 tprint_query_list_begin(void)
 {
 	if (structured_output) {
-		query_list_truncated = false;
+		structured_output->query_list_truncated = false;
 		tprints_object_type("query_list");
 		tprints_object_field_begin("elems");
 		tprint_list_begin();
@@ -458,8 +897,8 @@ void
 tprint_query_list_truncated(unsigned long long addr)
 {
 	if (structured_output) {
-		query_list_truncated = true;
-		query_list_truncated_addr = addr;
+		structured_output->query_list_truncated = true;
+		structured_output->query_list_truncated_addr = addr;
 	} else {
 		printaddr64(addr);
 		tprints_comment("...");
@@ -494,10 +933,10 @@ tprint_query_list_end(unsigned int count)
 	if (structured_output) {
 		tprint_list_end();
 		tprint_object_field_end();
-		if (query_list_truncated) {
+		if (structured_output->query_list_truncated) {
 			tprints_object_field_bool("truncated", true);
 			tprintf_object_field_string("truncated_addr", "%#llx",
-						    query_list_truncated_addr);
+				structured_output->query_list_truncated_addr);
 		}
 	} else {
 		for (; count > 0; --count)
@@ -532,19 +971,171 @@ tprints_syscall_name(const char *name)
 	free(url);
 }
 
-void
-tprints_arg_begin(const char *name)
+static void
+emit_syscall_event_start(const char *name, kernel_ulong_t scno,
+			 unsigned int personality, int entry,
+			 int pid, int entering_pid, const char *comm)
 {
-	tprint_color_seq(COLOR_SYSCALL);
-	tprints_syscall_name(name);
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("(");
-	tprint_color_seq(COLOR_ARGVAL);
+	tprintf_event_start("syscall");
+	tprints_event_pid(pid, comm);
+	if (entering_pid && entering_pid != pid) {
+		tprints_object_field_begin("entering_pid");
+		tprint_object_begin();
+		tprints_object_type("tid");
+		tprintf_object_field_string("raw", "%d", entering_pid);
+		tprint_object_end();
+		tprint_object_field_end();
+	}
+	tprints_object_field_begin("syscall");
+	tprint_object_begin();
+	tprints_object_field_string("type", "syscall");
+	tprints_object_field_begin("name");
+	tprintf_string_value("%s", name);
+	tprint_object_field_end();
+	if (scno != (kernel_ulong_t) -1) {
+		tprints_object_field_begin("scno");
+		tprintf_string_value("%llu",
+				     (unsigned long long) scno);
+		tprint_object_field_end();
+	}
+	tprints_object_field_begin("personality");
+	tprintf_string("%u", personality);
+	tprint_object_field_end();
+	tprint_object_end();
+	tprint_object_field_end();
+	if (!structured_output->merged) {
+		tprints_object_field_begin("entering");
+		tprints_string(entry ? JSON_TRUE : JSON_FALSE);
+		tprint_object_field_end();
+		tprints_object_field_begin("args");
+		tprint_list_begin();
+	}
+	if (entry)
+		structured_output->arg_index = 0;
+	structured_output->arg_open = false;
+}
+
+void
+tprints_arg_begin(const char *name, unsigned long long scno,
+		  unsigned int personality, bool entering,
+		  int pid, int entering_pid, const char *comm)
+{
+	if (structured_output) {
+		emit_syscall_event_start(name, scno, personality, entering,
+					 pid, entering_pid, comm);
+	} else {
+		tprint_color_seq(COLOR_SYSCALL);
+		tprints_syscall_name(name);
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("(");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
+}
+
+void
+structured_capture_begin(struct arg_capture *cap, unsigned int arg_index_start)
+{
+	if (!structured_output)
+		return;
+
+	json_stack_reset();
+	structured_output->capture = cap;
+	structured_output->arg_index = arg_index_start;
+	structured_output->arg_open = false;
+}
+
+void
+structured_capture_end(void)
+{
+	if (!structured_output)
+		return;
+
+	structured_output->capture = NULL;
+}
+
+/*
+ * Redirect the current argument's output to a per-argument memory stream in
+ * the capture context, choosing the entry or exit buffer according to the
+ * syscall phase, so the two renderings can later be paired.
+ */
+static void
+capture_arg_open(unsigned int index, const char *name)
+{
+	struct arg_capture *cap = structured_output->capture;
+
+	if (!cap || index >= MAX_ARGS)
+		return;
+
+	free(cap->name[index]);
+	cap->name[index] = xstrdup(name);
+
+	char **bufp = cap->exiting ? &cap->exit_buf[index]
+				   : &cap->entry_buf[index];
+	size_t *lenp = cap->exiting ? &cap->exit_len[index]
+				    : &cap->entry_len[index];
+
+	free(*bufp);
+	*bufp = NULL;
+	*lenp = 0;
+
+	FILE *fp = open_memstream(bufp, lenp);
+	if (fp) {
+		cap->saved_outf = *cap->outfp;
+		cap->memstream = fp;
+		*cap->outfp = fp;
+	}
+}
+
+static void
+capture_arg_close(void)
+{
+	struct arg_capture *cap = structured_output->capture;
+
+	if (cap && cap->memstream) {
+		fclose(cap->memstream);
+		cap->memstream = NULL;
+		*cap->outfp = cap->saved_outf;
+		cap->saved_outf = NULL;
+	}
+}
+
+static void
+close_arg(void)
+{
+	if (!structured_output)
+		return;
+
+	if (!structured_output->arg_open)
+		return;
+	structured_output->arg_open = false;
+
+	while (structured_output->state.depth
+	       > structured_output->arg_open_depth) {
+		bool do_split = json_top()->split;
+		tprint_object_end();
+		if (do_split)
+			tprints_object_field_bool("split", true);
+	}
+
+	tprint_object_end();
+
+	if (structured_output->capture) {
+		capture_arg_close();
+	} else {
+		tprint_object_field_end();
+		tprint_object_end();
+		tprint_list_element_end();
+	}
 }
 
 void
 tprint_arg_next(void)
 {
+	if (structured_output) {
+		close_arg();
+		return;
+	}
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string(", ");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -553,30 +1144,67 @@ tprint_arg_next(void)
 void
 tprint_arg_skip(void)
 {
+	if (structured_output)
+		structured_output->arg_index++;
 }
 
 void
 tprint_arg_end(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string(")");
-	tprint_color_seq(COLOR_RESET);
+	if (structured_output) {
+		close_arg();
+		if (structured_output->capture)
+			return;
+		tprint_list_end();
+		tprint_object_field_end();
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string(")");
+		tprint_color_seq(COLOR_RESET);
+	}
 }
 
 void
 tprints_arg_name_unconditionally(const char *name)
 {
-	tprint_color_seq(COLOR_ARGNAME);
-	tprintf_string("%s", name);
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("=");
-	tprint_color_seq(COLOR_ARGVAL);
+	unsigned int index =
+		structured_output ? structured_output->arg_index++ : 0;
+	tprints_arg_name_unconditionally_at(index, name);
 }
 
 void
 tprints_arg_name_unconditionally_at(unsigned int index, const char *name)
 {
-	tprints_arg_name_unconditionally(name);
+	if (structured_output) {
+		close_arg();
+
+		if (structured_output->capture) {
+			capture_arg_open(index, name);
+			tprint_object_begin();
+		} else {
+			tprint_list_element_begin();
+			tprint_object_begin();
+			tprints_object_field_begin("index");
+			tprintf_string("%u", index);
+			tprint_object_field_end();
+			tprints_object_field_begin("arg");
+			tprintf_string_value("%s", name);
+			tprint_object_field_end();
+			tprints_object_field_begin("value");
+			tprint_object_begin();
+		}
+		if (index < 32 && (structured_output->injected_args >> index) & 1)
+			tprints_object_field_bool("injected", true);
+		structured_output->arg_open = true;
+		structured_output->arg_open_depth =
+			structured_output->state.depth;
+	} else {
+		tprint_color_seq(COLOR_ARGNAME);
+		tprintf_string("%s", name);
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("=");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
@@ -589,14 +1217,15 @@ tprints_arg_next_name_unconditionally_at(unsigned int index, const char *name)
 void
 tprints_arg_name(const char *name)
 {
-	if (Nflag)
+	if (Nflag || structured_output)
 		tprints_arg_name_unconditionally(name);
 }
 
 void
 tprints_arg_name_at(unsigned int index, const char *name)
 {
-	tprints_arg_name(name);
+	if (Nflag || structured_output)
+		tprints_arg_name_unconditionally_at(index, name);
 }
 
 void
@@ -616,6 +1245,9 @@ tprints_arg_next_name_at(unsigned int index, const char *name)
 void
 tprints_fn_begin(const char *name)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_CALL);
 	tprintf_string("%s", name);
 	tprint_color_seq(COLOR_PUNCT);
@@ -626,6 +1258,9 @@ tprints_fn_begin(const char *name)
 void
 tprint_fn_next(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string(", ");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -634,6 +1269,9 @@ tprint_fn_next(void)
 void
 tprint_fn_end(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string(")");
 	tprint_color_seq(COLOR_RESET);
@@ -682,11 +1320,23 @@ tprints_arg_exiting_changed_name(unsigned int index, const char *name)
 void
 tprint_arg_changed(void)
 {
+	if (!structured_output)
+		return;
+
+	tprints_object_field_begin("changed");
+	tprints_string(JSON_TRUE);
+	tprint_object_field_end();
 }
 
 void
 tprint_arg_inout(void)
 {
+	if (!structured_output)
+		return;
+
+	tprints_object_field_begin("inout");
+	tprints_string(JSON_TRUE);
+	tprint_object_field_end();
 }
 
 void
@@ -946,6 +1596,19 @@ tprint_struct_resumed_begin(void)
 void
 tprint_struct_mark_split(void)
 {
+	if (!structured_output)
+		return;
+
+	/* Mark the innermost open struct, skipping any field value object
+	 * that is still open on top of it, so that the caller may mark the
+	 * struct split either right after opening it or after a field. */
+	for (unsigned int depth = structured_output->state.depth;
+	     depth > 0; --depth) {
+		if (structured_output->state.stack[depth - 1].struct_fields) {
+			structured_output->state.stack[depth - 1].split = true;
+			return;
+		}
+	}
 }
 
 void
@@ -1487,6 +2150,9 @@ tprint_sigmask_member(unsigned int sig, const char *name)
 void
 tprint_comment_begin(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_COMMENT);
 	tprints_string(" /* ");
 }
@@ -1494,6 +2160,9 @@ tprint_comment_begin(void)
 void
 tprint_comment_end(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_COMMENT);
 	tprints_string(" */");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1526,6 +2195,9 @@ tprint_dirent_count_end(unsigned int count, bool truncated)
 void
 tprint_indirect_begin(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string("[");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1534,9 +2206,15 @@ tprint_indirect_begin(void)
 void
 tprint_indirect_end(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("]");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		tprints_object_field_begin("indirect");
+		tprints_string(JSON_TRUE);
+		tprint_object_field_end();
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("]");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
@@ -1558,6 +2236,9 @@ tprint_attribute_end(void)
 void
 tprint_associated_info_begin(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string("<");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1566,6 +2247,9 @@ tprint_associated_info_begin(void)
 void
 tprint_associated_info_end(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string(">");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1792,6 +2476,11 @@ tprints_pid_info(const char *comm, int strace_pid)
 void
 tprint_more_data_follows(void)
 {
+	if (structured_output) {
+		json_stack_mark_truncated();
+		return;
+	}
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string("...");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1800,6 +2489,9 @@ tprint_more_data_follows(void)
 void
 tprint_value_changed(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string(" => ");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1808,17 +2500,25 @@ tprint_value_changed(void)
 void
 tprint_alternative_value(void)
 {
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string(" or ");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		tprint_array_next();
+	} else {
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string(" or ");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
 tprint_unavailable(void)
 {
-	tprint_color_seq(COLOR_ERROR);
-	tprints_string("???");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		tprints_object_type("unavailable");
+	} else {
+		tprint_color_seq(COLOR_ERROR);
+		tprints_string("???");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 }
 
 void
@@ -1954,6 +2654,9 @@ tprint_flags_begin(void)
 void
 tprint_flags_or(void)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string("|");
 	tprint_color_seq(COLOR_ARGVAL);
@@ -1962,12 +2665,18 @@ tprint_flags_or(void)
 void
 tprint_flags_element_mark(void)
 {
+	struct json_stack_frame *top = json_top();
+
+	if (top)
+		top->flags_element = true;
 }
 
 bool
 tprint_flags_element_open(void)
 {
-	return false;
+	const struct json_stack_frame *top = json_top();
+
+	return top && top->type == JSON_CONTAINER_OBJECT && top->flags_element;
 }
 
 void
@@ -2206,6 +2915,9 @@ tprint_plus(void)
 void
 tprint_space(void)
 {
+	if (structured_output)
+		return;
+
 	tprints_string(" ");
 }
 
@@ -2219,11 +2931,15 @@ tprint_newline(void)
 void
 tprints_field_name(const char *name)
 {
-	tprint_color_seq(COLOR_ARGNAME);
-	tprintf_string("%s", name);
-	tprint_color_seq(COLOR_PUNCT);
-	tprints_string("=");
-	tprint_color_seq(COLOR_ARGVAL);
+	if (structured_output) {
+		tprints_object_field_begin(name);
+	} else {
+		tprint_color_seq(COLOR_ARGNAME);
+		tprintf_string("%s", name);
+		tprint_color_seq(COLOR_PUNCT);
+		tprints_string("=");
+		tprint_color_seq(COLOR_ARGVAL);
+	}
 	tprint_object_begin();
 }
 
@@ -2540,12 +3256,6 @@ tprint_char(unsigned char c)
 	}
 }
 
-static void
-tprints_object_field_null(const char *field)
-{
-	(void) field;
-}
-
 void
 tprint_null(void)
 {
@@ -2561,6 +3271,16 @@ tprint_null(void)
 void
 tprint_addr(unsigned long long addr)
 {
+	struct json_stack_frame *top = json_top();
+
+	if (top) {
+		if (top->struct_fields) {
+			top->fetch_failed = true;
+			top->fetch_failed_addr = addr;
+			return;
+		}
+	}
+
 	PRINT_VAL_ADDR(addr);
 }
 
@@ -3211,10 +3931,17 @@ void
 tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
 		     unsigned int style)
 {
-	tprint_attribute_begin();
-	print_quoted_string_ex(ctx, ctx_len, style, "[]!");
-	tprint_attribute_end();
-	tprint_space();
+	if (structured_output) {
+		free(structured_output->pid_secontext);
+		structured_output->pid_secontext = xmalloc(ctx_len + 1);
+		memcpy(structured_output->pid_secontext, ctx, ctx_len);
+		structured_output->pid_secontext_len = ctx_len;
+	} else {
+		tprint_attribute_begin();
+		print_quoted_string_ex(ctx, ctx_len, style, "[]!");
+		tprint_attribute_end();
+		tprint_space();
+	}
 }
 
 static void
@@ -3686,6 +4413,17 @@ tprint_net_port(const void *raw, unsigned int port)
 }
 
 void
+tprints_object_field_null(const char *field)
+{
+	if (!structured_output)
+		return;
+
+	tprints_object_field_begin(field);
+	tprints_string(JSON_NULL);
+	tprint_object_field_end();
+}
+
+void
 tprint_net_xval(const void *raw, unsigned int size, const struct xlat *xlat,
 		unsigned long long val, const char *dflt)
 {
@@ -4000,35 +4738,80 @@ tprint_ioctl_op_end(bool unknown, unsigned int dir, unsigned int type,
 void
 tprint_ioctl_cmds_reset(void)
 {
+	if (structured_output)
+		structured_output->ioctl_cmds_open = false;
 }
 
 void
 tprint_ioctl_cmds_finish(void)
 {
+	if (structured_output && structured_output->ioctl_cmds_open) {
+		tprint_list_end();
+		tprint_object_field_end();
+		structured_output->ioctl_cmds_open = false;
+	}
 }
 
 void
 tprints_ioctl_cmd(const char *name)
 {
-	tprints_string(name);
+	if (structured_output) {
+		tprint_ioctl_cmds_lazy_open();
+		tprint_list_element_begin();
+		tprint_object_begin();
+		tprints_object_type("ioctl_cmd");
+		tprints_object_field_string("name", name);
+		tprint_object_end();
+		tprint_list_element_end();
+	} else {
+		tprints_string(name);
+	}
 }
 
 void
 tprints_ioctl_cmd_begin(const char *name)
 {
-	tprints_fn_begin(name);
+	if (structured_output) {
+		tprint_ioctl_cmds_lazy_open();
+		tprint_list_element_begin();
+		tprint_object_begin();
+		tprints_object_type("ioctl_cmd");
+		tprints_object_field_string("name", name);
+		tprints_object_field_begin("args");
+		tprint_list_begin();
+		tprint_list_element_begin();
+		tprint_object_begin();
+	} else {
+		tprints_fn_begin(name);
+	}
 }
 
 void
 tprint_ioctl_cmd_next(void)
 {
-	tprint_fn_next();
+	if (structured_output) {
+		tprint_object_end();
+		tprint_list_element_end();
+		tprint_list_element_begin();
+		tprint_object_begin();
+	} else {
+		tprint_fn_next();
+	}
 }
 
 void
 tprint_ioctl_cmd_end(void)
 {
-	tprint_fn_end();
+	if (structured_output) {
+		tprint_object_end();
+		tprint_list_element_end();
+		tprint_list_end();
+		tprint_object_field_end();
+		tprint_object_end();
+		tprint_list_element_end();
+	} else {
+		tprint_fn_end();
+	}
 }
 
 void
@@ -4127,15 +4910,13 @@ tprint_uring_restriction_op_begin(const struct xlat *xlat, unsigned int opcode,
 	}
 }
 
-static bool uring_restriction_op_fields;
-
 void
 tprint_uring_restriction_op_next(void)
 {
 	if (structured_output) {
 		tprints_object_field_begin("fields");
 		tprint_object_begin();
-		uring_restriction_op_fields = true;
+		structured_output->uring_restriction_op_fields = true;
 	} else {
 		tprint_struct_next();
 	}
@@ -4153,25 +4934,30 @@ tprint_uring_restriction_op_unknown(unsigned int op)
 void
 tprint_uring_restriction_op_end(void)
 {
-	if (structured_output && uring_restriction_op_fields) {
+	if (structured_output
+	    && structured_output->uring_restriction_op_fields) {
 		tprint_union_field_value_end();
 		tprint_object_end();
 		tprint_object_field_end();
-		uring_restriction_op_fields = false;
+		structured_output->uring_restriction_op_fields = false;
 	}
 }
 
 /* Syscall return values. */
 
-static bool exit_args_lost;
-
 void
 tprint_sysret_begin(void)
 {
-	if (structured_output && exit_args_lost) {
-		tprints_object_field_bool("exit_args_lost", true);
-		exit_args_lost = false;
+	if (structured_output) {
+		if (structured_output->exit_args_lost) {
+			tprints_object_field_bool("exit_args_lost", true);
+			structured_output->exit_args_lost = false;
+		}
+		tprints_object_field_begin("return");
+		tprint_object_begin();
+		return;
 	}
+
 	tprint_color_seq(COLOR_PUNCT);
 	tprints_string("=");
 	tprint_color_seq(COLOR_RESET);
@@ -4180,6 +4966,9 @@ tprint_sysret_begin(void)
 void
 tprints_sysret_next(const char *name)
 {
+	if (structured_output)
+		return;
+
 	tprint_color_seq(COLOR_RESET);
 	tprint_space();
 	if (color_is_enabled && name) {
@@ -4262,13 +5051,12 @@ tprints_sysret_xlat_sym(const char *sym)
 
 static bool sysret_result_open;
 static bool sysret_result_color;
-static bool sysret_result_field_open;
 
 void
 tprint_sysret_result_begin(const char *type, unsigned long long val)
 {
 	if (structured_output) {
-		sysret_result_field_open = false;
+		structured_output->sysret_result_field_open = false;
 		tprints_object_type(type);
 		tprintf_object_field_string("raw", "%llu", val);
 	} else {
@@ -4280,10 +5068,10 @@ tprint_sysret_result_begin(const char *type, unsigned long long val)
 static void
 tprint_sysret_result_field_close(void)
 {
-	if (sysret_result_field_open) {
+	if (structured_output->sysret_result_field_open) {
 		tprint_object_end();
 		tprint_object_field_end();
-		sysret_result_field_open = false;
+		structured_output->sysret_result_field_open = false;
 	}
 }
 
@@ -4291,7 +5079,7 @@ void
 tprint_sysret_value_begin(unsigned long long val, bool hex)
 {
 	if (structured_output) {
-		sysret_result_field_open = false;
+		structured_output->sysret_result_field_open = false;
 	} else {
 		sysret_result_open = false;
 		if (hex)
@@ -4304,8 +5092,10 @@ tprint_sysret_value_begin(unsigned long long val, bool hex)
 void
 tprint_sysret_result_start(void)
 {
-	sysret_result_open = false;
-	sysret_result_field_open = false;
+	if (structured_output)
+		structured_output->sysret_result_field_open = false;
+	else
+		sysret_result_open = false;
 }
 
 static void
@@ -4330,7 +5120,7 @@ tprints_sysret_result_field(const char *name, bool labeled)
 		tprint_sysret_result_field_close();
 		tprints_object_field_begin(name);
 		tprint_object_begin();
-		sysret_result_field_open = true;
+		structured_output->sysret_result_field_open = true;
 	} else {
 		tprint_sysret_result_sep();
 		if (labeled) {
@@ -4409,19 +5199,37 @@ tprint_sysret_result_list_end(void)
 void
 tprint_sysret_pseudo_rval(void)
 {
+	if (structured_output) {
+		tprints_object_type("unavailable");
+		return;
+	}
 	tprints_string("?");
 }
 
 void
 tprint_sysret_interrupted(void)
 {
+	if (structured_output) {
+		tprints_object_type("interrupted");
+		return;
+	}
 	tprints_string("?");
 }
 
 void
 tprint_sysret_errno(unsigned long u_error, const char *sym, const char *str)
 {
-	if (sym) {
+	if (structured_output) {
+		tprints_object_field_begin("errno");
+		tprint_object_begin();
+		tprints_object_type("errno");
+		tprintf_object_field_string("raw", "%lu", u_error);
+		if (sym)
+			tprints_object_field_string("sym", sym);
+		tprints_object_field_string("strerror", str);
+		tprint_object_end();
+		tprint_object_field_end();
+	} else if (sym) {
 		tprints_sysret_next("error");
 		tprints_string(sym);
 		tprints_sysret_string("strerror", str);
@@ -4434,6 +5242,10 @@ tprint_sysret_errno(unsigned long u_error, const char *sym, const char *str)
 void
 tprint_sysret_end(void)
 {
+	if (structured_output) {
+		tprint_object_end();
+		tprint_object_field_end();
+	}
 }
 
 /* Syscall event tail. */
@@ -4506,6 +5318,9 @@ tprint_sysret_sanitized(void)
 void
 tprint_syscall_poked_args(unsigned int poked)
 {
+	if (structured_output) {
+		structured_output->injected_args = poked;
+	}
 }
 
 void
@@ -4519,7 +5334,7 @@ void
 tprint_exit_args_lost(void)
 {
 	if (structured_output) {
-		exit_args_lost = true;
+		structured_output->exit_args_lost = true;
 	} else {
 		tprint_space();
 		tprints_string("<unfinished ...>");
@@ -4529,7 +5344,14 @@ tprint_exit_args_lost(void)
 void
 tprint_event_end(void)
 {
-	tprint_color_seq(COLOR_RESET);
+	if (!structured_output) {
+		tprint_color_seq(COLOR_RESET);
+		return;
+	}
+
+	structured_output->injected_args = 0;
+	tprints_string(JSON_OBJ_END);
+	json_stack_pop();
 }
 
 void
@@ -4569,42 +5391,116 @@ tprint_syscall_exit_event_end(void)
 void
 tprintf_event_start(const char *type)
 {
-	(void) type;
+	if (!structured_output)
+		return;
+
+	json_stack_reset();
+	tprint_object_begin();
+	tprints_object_field_begin("event");
+	tprintf_string_value("%s", type);
+	tprint_object_field_end();
+}
+
+/* Emit a NUL-terminated string as a "field": [b0, b1, ...] decimal array. */
+static void
+tprint_event_time(const char *name, const char *type,
+		  struct structured_time *t)
+{
+	if (!t->set)
+		return;
+	tprints_object_field_begin(name);
+	tprint_object_begin();
+	tprints_object_type(type);
+	tprintf_object_field_string("seconds", "%lld", t->sec);
+	tprintf_object_field_string("nanoseconds", "%ld", t->nsec);
+	tprintf_object_field_string("precision", "%u", t->precision);
+	tprint_object_end();
+	tprint_object_field_end();
+	t->set = false;
 }
 
 void
 tprints_event_pid(int pid, const char *comm)
 {
-	(void) pid;
-	(void) comm;
+	tprints_object_field_begin("pid");
+	tprint_object_begin();
+	tprints_object_field_string("type", "tid");
+	tprints_object_field_begin("raw");
+	tprintf_string_value("%d", pid);
+	tprint_object_field_end();
+	if (comm && *comm) {
+		tprints_object_field_begin("pid_info");
+		tprint_object_begin();
+		tprints_object_field_bytes("comm", comm, strlen(comm));
+		tprint_object_end();
+		tprint_object_field_end();
+	}
+	tprint_object_end();
+	tprint_object_field_end();
+
+	tprint_event_time("timestamp", "time", &structured_output->timestamp);
+	tprint_event_time("relative_timestamp", "duration",
+			  &structured_output->relative_timestamp);
+	if (structured_output->ip[0]) {
+		tprints_object_field_string("ip", structured_output->ip);
+		structured_output->ip[0] = '\0';
+	}
+	if (structured_output->pid_secontext) {
+		tprints_object_field_begin("secontext");
+		tprint_object_begin();
+		char *ctx = structured_output->pid_secontext;
+
+		tprints_object_field_bytes("context", ctx,
+					   structured_output->pid_secontext_len);
+		tprint_object_end();
+		tprint_object_field_end();
+		free(ctx);
+		structured_output->pid_secontext = NULL;
+	}
 }
 
 void
 tprint_timestamp(long long sec, long nsec, const char *format,
 		 unsigned int width, unsigned int scale)
 {
-	time_t local = sec;
-	char str[MAX(sizeof("HH:MM:SS"), sizeof(local) * 3)];
-	struct tm *tm = localtime(&local);
+	if (structured_output) {
+		structured_output->timestamp = (struct structured_time) {
+			.set = true, .sec = sec, .nsec = nsec,
+			.precision = width
+		};
+	} else {
+		time_t local = sec;
+		char str[MAX(sizeof("HH:MM:SS"), sizeof(local) * 3)];
+		struct tm *tm = localtime(&local);
 
-	if (tm)
-		strftime(str, sizeof(str), format, tm);
-	else
-		xsprintf(str, "%lld", (long long) local);
-	if (width)
-		tprintf_string("%s.%0*ld ", str, width, (long) (nsec / scale));
-	else
-		tprintf_string("%s ", str);
+		if (tm)
+			strftime(str, sizeof(str), format, tm);
+		else
+			xsprintf(str, "%lld", (long long) local);
+		if (width)
+			tprintf_string("%s.%0*ld ", str, width,
+				       (long) (nsec / scale));
+		else
+			tprintf_string("%s ", str);
+	}
 }
 
 void
 tprint_relative_timestamp(long long sec, long nsec, unsigned int width,
 			  unsigned int scale, bool with_absolute)
 {
-	tprintf_string("%s%6ld", with_absolute ? "(+" : "", (long) sec);
-	if (width)
-		tprintf_string(".%0*ld", width, (long) (nsec / scale));
-	tprints_string(with_absolute ? ") " : " ");
+	if (structured_output) {
+		structured_output->relative_timestamp =
+			(struct structured_time) {
+				.set = true, .sec = sec, .nsec = nsec,
+				.precision = width
+			};
+	} else {
+		tprintf_string("%s%6ld", with_absolute ? "(+" : "", (long) sec);
+		if (width)
+			tprintf_string(".%0*ld", width, (long) (nsec / scale));
+		tprints_string(with_absolute ? ") " : " ");
+	}
 }
 
 void
@@ -4619,10 +5515,14 @@ tprint_instruction_pointer(bool known, unsigned long long ip,
 		xsprintf(str, "%s", wordsize == 4 ? "????????"
 						  : "????????????????");
 
-	tprint_attribute_begin();
-	tprints_string(str);
-	tprint_attribute_end();
-	tprint_space();
+	if (structured_output) {
+		strcpy(structured_output->ip, str);
+	} else {
+		tprint_attribute_begin();
+		tprints_string(str);
+		tprint_attribute_end();
+		tprint_space();
+	}
 }
 
 /* Other events and data dumps. */
@@ -4666,7 +5566,9 @@ tprint_superseded(int pid, const char *comm, int old_pid)
 void
 tprint_personality(int pid, unsigned int personality, const char *name)
 {
-	tprintf_string("[ Process PID=%d runs in %s mode. ]\n", pid, name);
+	if (!structured_output)
+		tprintf_string("[ Process PID=%d runs in %s mode. ]\n",
+			       pid, name);
 }
 
 void
@@ -5117,6 +6019,13 @@ tprint_io_dump_mmsg_end(void)
 		tprint_object_end();
 		tprint_object_field_end();
 	}
+}
+
+void
+trad_prints(const char *s)
+{
+	if (!structured_output)
+		tprints_string(s);
 }
 
 void

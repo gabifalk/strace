@@ -10,6 +10,8 @@
 #include <stdarg.h>
 #include <stdio.h>
 
+struct structured_output_data *structured_output;
+
 void
 tprints_object_type(const char *type)
 {
