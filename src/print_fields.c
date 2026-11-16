@@ -1805,6 +1805,19 @@ tprints_quoted_string(const char *str, unsigned int size, unsigned int style,
 }
 
 void
+tprint_port_range(unsigned int ports)
+{
+	PRINT_VAL_X(ports);
+	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_RAW) {
+		unsigned short lo = ports & 0xffff;
+		unsigned short hi = ports >> 16;
+
+		if (ports && (!lo || !hi || lo <= hi))
+			tprintf_comment("%.0hu..%.0hu", lo, hi);
+	}
+}
+
+void
 tprint_var_count(unsigned long long addr, unsigned int count,
 		 bool unterminated)
 {
