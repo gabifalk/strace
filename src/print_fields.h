@@ -283,6 +283,7 @@ extern void tprint_sysret_errno(unsigned long u_error, const char *sym,
 extern void tprint_sysret_end(void);
 
 extern void tprint_syscall_duration(long long sec, long nsec);
+extern void tprint_sysret_injected(void);
 extern void tprint_event_end(void);
 extern void tprint_syscall_exit_line_end(void);
 extern void tprint_syscall_exit_event_end(void);
