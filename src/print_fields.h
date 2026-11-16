@@ -158,6 +158,7 @@ extern void tprint_clockid_fd(int clockid, unsigned int fd);
 extern bool tprint_clockid_cpu_begin(int clockid, int pid, bool per_thread);
 extern void tprint_clockid_cpu_end(void);
 extern void tprint_clockid_aux(int clockid, unsigned int index);
+extern void tprint_kernel_version(unsigned long version);
 extern bool tprint_qcmd_begin(unsigned int qcmd);
 extern void tprint_qcmd_next(void);
 extern void tprint_qcmd_end(void);

@@ -1605,6 +1605,36 @@ tprint_clockid_aux(int clockid, unsigned int index)
 	}
 }
 
+void
+tprint_kernel_version(unsigned long version)
+{
+	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
+		PRINT_VAL_X(version);
+
+	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_RAW)
+		return;
+
+	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+		tprint_comment_begin();
+
+	const unsigned long ver_major = version >> 16;
+	const unsigned long ver_minor = (version >> 8) & 0xFF;
+	const unsigned long ver_patch = version & 0xFF;
+
+	tprints_fn_begin("KERNEL_VERSION");
+	PRINT_VAL_U(ver_major);
+
+	tprint_fn_next();
+	PRINT_VAL_U(ver_minor);
+
+	tprint_fn_next();
+	PRINT_VAL_U(ver_patch);
+	tprint_fn_end();
+
+	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+		tprint_comment_end();
+}
+
 /*
  * Start printing a quotactl command; return false if its parts
  * are not to be printed.
