@@ -130,6 +130,11 @@ extern void tprint_secontext(const char *ctx, unsigned int ctx_len,
 			     unsigned int style);
 extern void tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
 				 unsigned int style);
+extern void tprint_timespec(long long sec, unsigned long long nsec);
+extern void tprint_timespec_signed(long long sec, long long nsec);
+extern void tprint_timespec_sym(long long sec, unsigned long long nsec,
+				const char *sym);
+extern void tprint_timeval(long long sec, unsigned long long usec);
 extern void tprints_timestamp_comment(const char *str);
 extern void tprint_time_t(long long sec, const char *str);
 extern void tprint_ticks(unsigned long long val, long freq,
