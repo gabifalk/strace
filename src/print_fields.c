@@ -1129,6 +1129,14 @@ tprint_var_count(unsigned long long addr, unsigned int count,
 }
 
 void
+tprint_reserved_bits(unsigned long long val, unsigned int from,
+		     unsigned int to)
+{
+	PRINT_VAL_X(val);
+	tprintf_comment("Bits %u..%u", from, to);
+}
+
+void
 tprint_perf_precise_ip(unsigned int val, const char *desc, const char *skid)
 {
 	if (structured_output) {
