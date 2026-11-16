@@ -35,15 +35,35 @@ jsonl_syscall_open(const char *name, long scno, bool entering)
 	       entering ? "true" : "false");
 }
 
+/* Prefix of a jsonl-merged "syscall" event up to the "args" array bracket. */
+static inline void
+jsonl_syscall_merged_open(const char *name, long scno)
+{
+	printf("{\"event\": \"syscall\", "
+	       "\"pid\": {\"type\": \"tid\", \"raw\": \"%d\"}, \"syscall\": "
+	       "{\"type\": \"syscall\", \"name\": \"%s\", \"scno\": \"%ld\", "
+	       "\"personality\": %d}, "
+	       "\"args\": [",
+	       (int) getpid(), name, scno, JSONL_PERSONALITY);
+}
+
 /*
  * Prefix of an "args" element: its index and name meta-fields, and the
- * opening brace of its "value" field.
+ * opening brace of the value object of the given side in merged mode,
+ * or of its "value" field in split mode (side is NULL).
  */
 static inline void
-jsonl_arg_open(unsigned int index, const char *name)
+jsonl_arg_open(unsigned int index, const char *name, const char *side)
 {
-	printf("{\"index\": %u, \"arg\": \"%s\", \"value\": {",
-	       index, name);
+	printf("{\"index\": %u, \"arg\": \"%s\", \"%s\": {",
+	       index, name, side ? side : "value");
+}
+
+/* Closing braces of an "args" element opened by jsonl_arg_open. */
+static inline void
+jsonl_arg_close(const char *side)
+{
+	printf("}}");
 }
 
 /* The "exit" event of the current process. */
