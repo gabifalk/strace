@@ -252,7 +252,8 @@ extern void tprints_sysret_next(const char *name);
 extern void tprints_sysret_string(const char *name, const char *str);
 extern void tprint_sysret_xlat_val(unsigned long long val, bool hex,
 				   const struct xlat *xlat);
-extern void tprint_sysret_flags_val(unsigned long long val);
+extern void tprint_sysret_flags_val(unsigned long long val,
+				    const struct xlat *xlat);
 extern void tprints_sysret_xlat_sym(const char *sym);
 extern void tprint_sysret_pseudo_rval(void);
 extern void tprint_sysret_interrupted(void);
