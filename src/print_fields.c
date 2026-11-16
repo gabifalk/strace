@@ -579,6 +579,30 @@ tprint_bitset_words_end(void)
 }
 
 void
+tprint_cpu_set_begin(void)
+{
+	tprint_bitset_begin();
+}
+
+void
+tprint_cpu_set_next(void)
+{
+	tprint_bitset_next();
+}
+
+void
+tprint_cpu_set_cpu(int cpu)
+{
+	PRINT_VAL_D(cpu);
+}
+
+void
+tprint_cpu_set_end(void)
+{
+	tprint_bitset_end();
+}
+
+void
 tprint_fd_set_begin(void)
 {
 	if (structured_output) {
