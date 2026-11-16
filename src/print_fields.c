@@ -146,6 +146,12 @@ tprint_struct_addr(unsigned long long addr)
 }
 
 void
+tprint_struct_decode_error(const char *msg)
+{
+	tprints_comment(msg);
+}
+
+void
 tprint_struct_rest_unavailable(void)
 {
 	if (structured_output && tprint_struct_fields_end())
@@ -805,6 +811,13 @@ tprint_unavailable(void)
 	tprint_color_seq(COLOR_ERROR);
 	tprints_string("???");
 	tprint_color_seq(COLOR_ARGVAL);
+}
+
+void
+tprint_unavailable_error(const char *msg)
+{
+	tprint_unavailable();
+	tprints_comment(msg);
 }
 
 void
