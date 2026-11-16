@@ -160,6 +160,7 @@ extern void tprint_plus(void);
 extern void tprint_space(void);
 extern void tprint_newline(void);
 extern void tprints_field_name(const char *name);
+extern void tprints_unnamed_field_name(const char *name);
 
 /* Print a symbol already selected by the caller, regardless of xlat style. */
 extern void tprints_xlat_const(uint64_t val, enum xlat_style style,

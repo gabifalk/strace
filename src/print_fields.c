@@ -1468,6 +1468,11 @@ tprints_field_name(const char *name)
 	tprint_object_begin();
 }
 
+void
+tprints_unnamed_field_name(const char *name)
+{
+}
+
 /* Symbolic constants. */
 
 void
