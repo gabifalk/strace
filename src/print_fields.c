@@ -433,6 +433,11 @@ tprint_arg_next(void)
 }
 
 void
+tprint_arg_skip(void)
+{
+}
+
+void
 tprint_arg_end(void)
 {
 	tprint_color_seq(COLOR_PUNCT);
@@ -517,6 +522,24 @@ tprint_fn_end(void)
 }
 
 /* Values printed on entering and on exiting syscalls. */
+
+void
+tprints_arg_next_name_deferred(const char *name)
+{
+	if (structured_output) {
+		tprint_arg_next();
+		tprint_arg_skip();
+	} else {
+		tprints_arg_next_name(name);
+	}
+}
+
+void
+tprints_arg_exiting_name(unsigned int index, const char *name)
+{
+	if (structured_output)
+		tprints_arg_next_name_at(index, name);
+}
 
 void
 tprint_arg_exiting_changed_begin(unsigned int index, const char *name)

@@ -70,6 +70,7 @@ extern void tprint_sockaddr_end(void);
 extern void tprints_syscall_name(const char *name);
 extern void tprints_arg_begin(const char *name);
 extern void tprint_arg_next(void);
+extern void tprint_arg_skip(void);
 extern void tprint_arg_end(void);
 extern void tprints_arg_name_unconditionally(const char *name);
 extern void tprints_arg_name_unconditionally_at(unsigned int index,
@@ -84,6 +85,8 @@ extern void tprints_fn_begin(const char *name);
 extern void tprint_fn_next(void);
 extern void tprint_fn_end(void);
 
+extern void tprints_arg_next_name_deferred(const char *name);
+extern void tprints_arg_exiting_name(unsigned int index, const char *name);
 extern void tprint_arg_exiting_changed_begin(unsigned int index,
 					     const char *name);
 extern void tprint_arg_changed(void);
