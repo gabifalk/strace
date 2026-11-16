@@ -191,6 +191,8 @@ extern void tprint_var_count(unsigned long long addr, unsigned int count,
 			     bool unterminated);
 extern void tprint_reserved_bits(unsigned long long val, unsigned int from,
 				 unsigned int to);
+extern void tprint_unused_bits(unsigned long long val, unsigned int first,
+			       unsigned int last);
 extern void tprint_perf_precise_ip(unsigned int val, const char *desc,
 				   const char *skid);
 extern void tprint_numeric_mode(unsigned long long mode);
