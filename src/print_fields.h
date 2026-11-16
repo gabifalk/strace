@@ -233,6 +233,8 @@ extern void tprint_mac_addr(const void *addr, unsigned int size,
 			    const char *str);
 extern void tprint_fn_hton_begin(unsigned int size);
 extern void tprint_fn_hton_end(unsigned int size);
+extern void tprint_ax25_addr(const void *call, unsigned int size,
+			     enum xlat_style style, const char *str);
 extern void tprint_net_port(const void *raw, unsigned int port);
 extern void tprint_net_xval(const void *raw, unsigned int size,
 			    const struct xlat *xlat, unsigned long long val,
