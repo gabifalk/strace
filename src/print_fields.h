@@ -229,6 +229,11 @@ extern void tprint_mac_addr(const void *addr, unsigned int size,
 extern void tprint_fn_hton_begin(unsigned int size);
 extern void tprint_fn_hton_end(unsigned int size);
 extern void tprint_net_port(const void *raw, unsigned int port);
+extern void tprint_net_xval(const void *raw, unsigned int size,
+			    const struct xlat *xlat, unsigned long long val,
+			    const char *dflt);
+extern void tprint_hton_xlat(unsigned long long stored, unsigned long long val,
+			     const char *sym, unsigned int size);
 extern bool tprint_qcmd_begin(unsigned int qcmd);
 extern void tprint_qcmd_next(void);
 extern void tprint_qcmd_end(void);
