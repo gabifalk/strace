@@ -571,6 +571,11 @@ tprint_arg_exiting_changed_begin(unsigned int index, const char *name)
 }
 
 void
+tprints_arg_exiting_changed_name(unsigned int index, const char *name)
+{
+}
+
+void
 tprint_arg_changed(void)
 {
 }
@@ -1012,6 +1017,12 @@ tprint_ifc_len(int len, unsigned int ifreq_count)
 			tprint_comment_end();
 		}
 	}
+}
+
+void
+tprint_value_changed_inout(void)
+{
+	tprint_value_changed();
 }
 
 /* Text delimiters and markers. */

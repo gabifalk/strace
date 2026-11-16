@@ -93,6 +93,8 @@ extern void tprints_arg_next_name_deferred(const char *name);
 extern void tprints_arg_exiting_name(unsigned int index, const char *name);
 extern void tprint_arg_exiting_changed_begin(unsigned int index,
 					     const char *name);
+extern void tprints_arg_exiting_changed_name(unsigned int index,
+					     const char *name);
 extern void tprint_arg_changed(void);
 extern void tprint_arg_inout(void);
 extern void tprints_arg_inout_entering_d(unsigned int index, const char *name,
@@ -154,6 +156,7 @@ extern void tprint_val_exiting_u(unsigned long long entering_val,
 extern void tprint_addr_exiting(unsigned long long entering_addr,
 				unsigned long long exiting_addr);
 extern void tprint_ifc_len(int len, unsigned int ifreq_count);
+extern void tprint_value_changed_inout(void);
 
 extern void tprint_bitset_begin(void);
 extern void tprint_bitset_next(void);
