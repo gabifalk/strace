@@ -627,6 +627,7 @@ jsonl-merged-nlattr_nlmsgerr	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_rtgenmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_tc_stats	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_tca_stab	+jsonl-netlink_sock_diag.sh -e trace=sendto
+jsonl-merged-nlattr_tcamsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_tcmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-nlattr_unix_diag_msg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-merged-pause	-e trace=pause -e signal=none
@@ -721,6 +722,7 @@ jsonl-split-nlattr_nlmsgerr	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_rtgenmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_tc_stats	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_tca_stab	+jsonl-netlink_sock_diag.sh -e trace=sendto
+jsonl-split-nlattr_tcamsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_tcmsg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-nlattr_unix_diag_msg	+jsonl-netlink_sock_diag.sh -e trace=sendto
 jsonl-split-pause	-e trace=pause -e signal=none
