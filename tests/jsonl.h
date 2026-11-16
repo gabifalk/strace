@@ -581,6 +581,15 @@ jsonl_flags_const(uint64_t raw, const char *sym, bool first)
 	printf(", \"sym\": \"%s\"}", sym);
 }
 
+/* A signal element of a flags group: {"type": "signal", ...}. */
+static inline void
+jsonl_flags_signal(int nr, const char *sym, bool first)
+{
+	printf("%s{", first ? "" : ", ");
+	jsonl_signal(nr, sym);
+	printf("}");
+}
+
 /*
  * The leftover bits:
  * {"type": "remainder", "raw": "<raw>"[, "sym_pattern": "<sym_pattern>"]}.
