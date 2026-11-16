@@ -1132,6 +1132,13 @@ tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
 }
 
 void
+tprint_time_t(long long sec, const char *str)
+{
+	PRINT_VAL_D(sec);
+	tprints_comment(str);
+}
+
+void
 tprint_ticks(unsigned long long val, long freq, unsigned int precision)
 {
 	if (structured_output) {
