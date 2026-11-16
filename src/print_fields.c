@@ -664,6 +664,22 @@ tprint_indirect_inout_exiting_u(unsigned int index, const char *name,
 }
 
 void
+tprints_arg_split_entering_d(unsigned int index, const char *name,
+			     const char *field, int val)
+{
+}
+
+void
+tprints_arg_split_failed_d(const char *name, const char *field, int val)
+{
+	tprints_arg_next_name(name);
+	tprint_struct_begin();
+	tprints_field_name(field);
+	PRINT_VAL_D(val);
+	tprint_struct_end();
+}
+
+void
 tprint_struct_entering_end(void)
 {
 	if (structured_output)
@@ -848,6 +864,16 @@ tprints_field_inout_u(const char *name, unsigned long long entering_val,
 			PRINT_VAL_U(exiting_val);
 		}
 	}
+}
+
+void
+tprint_val_exiting_d(int entering_val, int exiting_val)
+{
+	if (entering_val != exiting_val) {
+		PRINT_VAL_D(entering_val);
+		tprint_value_changed();
+	}
+	PRINT_VAL_D(exiting_val);
 }
 
 void

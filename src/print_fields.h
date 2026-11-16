@@ -103,6 +103,11 @@ extern void tprint_indirect_inout_exiting_u(unsigned int index,
 					    const char *name, bool fetched,
 					    unsigned long long entering_val,
 					    unsigned long long exiting_val);
+extern void tprints_arg_split_entering_d(unsigned int index,
+					 const char *name,
+					 const char *field, int val);
+extern void tprints_arg_split_failed_d(const char *name, const char *field,
+				       int val);
 extern void tprint_struct_entering_end(void);
 extern void tprint_struct_entering_end_next(void);
 extern void tprints_struct_deferred_entering_begin(const char *field);
@@ -132,6 +137,7 @@ extern void tprints_field_repeated_u(const char *name,
 extern void tprints_field_inout_u(const char *name,
 				  unsigned long long entering_val,
 				  unsigned long long exiting_val);
+extern void tprint_val_exiting_d(int entering_val, int exiting_val);
 extern void tprint_addr_exiting(unsigned long long entering_addr,
 				unsigned long long exiting_addr);
 extern void tprint_ifc_len(int len, unsigned int ifreq_count);
