@@ -263,6 +263,8 @@ extern void tprint_pit_count(unsigned long long count, unsigned int freq);
 extern bool tprint_qcmd_begin(unsigned int qcmd);
 extern void tprint_qcmd_next(void);
 extern void tprint_qcmd_end(void);
+extern void tprint_ioctl_cmd_xval(const struct xlat *xlat,
+				  unsigned long long val, const char *dflt);
 extern void tprint_ioctl_op_begin(unsigned int code);
 extern void tprint_ioctl_op_end(bool unknown, unsigned int dir,
 				unsigned int type, unsigned int nr,
