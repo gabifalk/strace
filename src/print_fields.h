@@ -124,6 +124,8 @@ extern void tprints_shift_value(unsigned long long raw, unsigned long long val,
 				const char *shift);
 extern void tprint_flags_begin(void);
 extern void tprint_flags_or(void);
+extern void tprint_flags_element_mark(void);
+extern bool tprint_flags_element_open(void);
 extern void tprint_flags_end(void);
 extern void tprint_flags_value_begin(unsigned long long raw);
 extern void tprint_flags_value_or(void);
