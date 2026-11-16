@@ -119,7 +119,10 @@ tprint_struct_end(void)
 void
 tprint_struct_rest_unavailable(void)
 {
-	tprint_unavailable();
+	if (structured_output && tprint_struct_fields_end())
+		tprints_object_field_bool("rest_unreadable", true);
+	else
+		tprint_unavailable();
 }
 
 static bool extra_data_field;
