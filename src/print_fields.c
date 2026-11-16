@@ -1129,6 +1129,13 @@ tprint_var_count(unsigned long long addr, unsigned int count,
 }
 
 void
+tprint_perf_precise_ip(unsigned int val, const char *desc)
+{
+	PRINT_VAL_U(val);
+	tprints_comment(desc);
+}
+
+void
 tprint_numeric_mode(unsigned long long mode)
 {
 	if (structured_output) {
