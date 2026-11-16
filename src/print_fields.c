@@ -116,6 +116,12 @@ tprint_struct_end(void)
 	tprint_color_seq(COLOR_ARGVAL);
 }
 
+void
+tprint_struct_rest_unavailable(void)
+{
+	tprint_unavailable();
+}
+
 static bool extra_data_field;
 
 void

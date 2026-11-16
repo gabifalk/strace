@@ -137,7 +137,7 @@ decode_seccomp_metadata(struct tcb *const tcp,
 			if (size < sizeof(md) ||
 			    !tfetch_mem(tcp, addr + offset,
 					sizeof(md.flags), &md.flags)) {
-				tprint_unavailable();
+				tprint_struct_rest_unavailable();
 			} else {
 				PRINT_FIELD_FLAGS(md, flags,
 						  seccomp_filter_flags,

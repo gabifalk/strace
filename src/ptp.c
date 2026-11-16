@@ -205,7 +205,7 @@ ptp_ioctl(struct tcb *const tcp, const unsigned int code,
 						       print_ptp_clock_time_am);
 			} else {
 				tprint_struct_next();
-				tprint_unavailable();
+				tprint_struct_rest_unavailable();
 			}
 			tprint_struct_end();
 			break;
@@ -247,7 +247,7 @@ ptp_ioctl(struct tcb *const tcp, const unsigned int code,
 
 			if (umove(tcp, arg, &pinfunc) < 0) {
 				tprint_struct_next();
-				tprint_unavailable();
+				tprint_struct_rest_unavailable();
 				tprint_struct_end();
 				break;
 			}
@@ -333,7 +333,7 @@ ptp_ioctl(struct tcb *const tcp, const unsigned int code,
 					       print_ptp_clock_time3_am);
 		} else {
 			tprint_struct_next();
-			tprint_unavailable();
+			tprint_struct_rest_unavailable();
 		}
 		tprint_struct_end();
 		break;

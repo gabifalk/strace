@@ -36,6 +36,7 @@ extern void tprint_struct_begin(void);
 extern void tprint_struct_next(void);
 extern bool tprint_struct_fields_end(void);
 extern void tprint_struct_end(void);
+extern void tprint_struct_rest_unavailable(void);
 extern void tprint_extra_data_begin(unsigned int offset, unsigned int size);
 extern void tprint_extra_data_end(bool truncated);
 extern void tprint_union_begin(void);
