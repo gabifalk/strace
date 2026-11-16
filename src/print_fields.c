@@ -1932,6 +1932,12 @@ tprint_perf_precise_ip(unsigned int val, const char *desc, const char *skid)
 }
 
 void
+tprint_fd_num(int fd)
+{
+	PRINT_VAL_D(fd);
+}
+
+void
 tprint_numeric_mode(unsigned long long mode)
 {
 	if (structured_output) {
@@ -2956,6 +2962,57 @@ tprints_sysret_xlat_sym(const char *sym)
 {
 	if (!structured_output && sym)
 		tprints_sysret_string("retstr", sym);
+}
+
+static bool sysret_result_open;
+static bool sysret_result_color;
+
+void
+tprint_sysret_result_begin(unsigned long long val)
+{
+	sysret_result_open = false;
+	PRINT_VAL_U(val);
+}
+
+static void
+tprint_sysret_result_sep(void)
+{
+	if (sysret_result_open) {
+		tprints_string(", ");
+	} else {
+		tprints_sysret_next("retstr");
+		tprints_string("(");
+		sysret_result_open = true;
+		/* The return string is printed in one color. */
+		sysret_result_color = color_is_enabled;
+		color_is_enabled = false;
+	}
+}
+
+void
+tprints_sysret_result_field(const char *name, bool labeled)
+{
+	tprint_sysret_result_sep();
+	if (labeled) {
+		tprints_string(name);
+		tprints_string(" ");
+	}
+}
+
+void
+tprints_sysret_result_note(const char *note)
+{
+	tprint_sysret_result_sep();
+	tprints_string(note);
+}
+
+void
+tprint_sysret_result_end(void)
+{
+	if (sysret_result_open) {
+		tprints_string(")");
+		color_is_enabled = sysret_result_color;
+	}
 }
 
 void

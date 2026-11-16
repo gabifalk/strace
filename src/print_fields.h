@@ -197,6 +197,7 @@ extern void tprint_unused_bits(unsigned long long val, unsigned int first,
 			       unsigned int last);
 extern void tprint_perf_precise_ip(unsigned int val, const char *desc,
 				   const char *skid);
+extern void tprint_fd_num(int fd);
 extern void tprint_numeric_mode(unsigned long long mode);
 extern void tprint_symbolic_mode(unsigned int mode, const char *ifmt);
 extern void tprint_dev_t(unsigned long long dev, unsigned int dev_major,
@@ -260,6 +261,10 @@ extern void tprint_sysret_printer_val(unsigned long long val,
 				      void (*printer)(unsigned long long val,
 						      enum xlat_style style));
 extern void tprints_sysret_xlat_sym(const char *sym);
+extern void tprint_sysret_result_begin(unsigned long long val);
+extern void tprints_sysret_result_field(const char *name, bool labeled);
+extern void tprints_sysret_result_note(const char *note);
+extern void tprint_sysret_result_end(void);
 extern void tprint_sysret_pseudo_rval(void);
 extern void tprint_sysret_interrupted(void);
 extern void tprint_sysret_errno(unsigned long u_error, const char *sym,
