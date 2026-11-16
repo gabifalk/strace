@@ -692,6 +692,12 @@ tprints_arg_split_failed_d(const char *name, const char *field, int val)
 }
 
 void
+tprints_arg_mmsgvec_namelen_entering(unsigned int index, const char *name,
+				     const int *namelen, unsigned int count)
+{
+}
+
+void
 tprint_struct_entering_end(void)
 {
 	if (structured_output)

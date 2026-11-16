@@ -108,6 +108,10 @@ extern void tprints_arg_split_entering_d(unsigned int index,
 					 const char *field, int val);
 extern void tprints_arg_split_failed_d(const char *name, const char *field,
 				       int val);
+extern void tprints_arg_mmsgvec_namelen_entering(unsigned int index,
+						 const char *name,
+						 const int *namelen,
+						 unsigned int count);
 extern void tprint_struct_entering_end(void);
 extern void tprint_struct_entering_end_next(void);
 extern void tprints_struct_deferred_entering_begin(const char *field);
