@@ -11,6 +11,7 @@
 
 # include "gcc_compat.h"
 # include "static_assert.h"
+# include <stdbool.h>
 # include <stddef.h>
 
 # define structured_output 0
@@ -34,6 +35,8 @@ extern void tprints_string_value(const char *str);
 extern void tprint_struct_begin(void);
 extern void tprint_struct_next(void);
 extern void tprint_struct_end(void);
+extern void tprint_extra_data_begin(unsigned int offset, unsigned int size);
+extern void tprint_extra_data_end(bool truncated);
 extern void tprint_union_begin(void);
 extern void tprint_union_next(void);
 extern void tprint_union_end(void);

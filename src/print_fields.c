@@ -111,6 +111,19 @@ tprint_struct_end(void)
 }
 
 void
+tprint_extra_data_begin(unsigned int offset, unsigned int size)
+{
+	tprintf_string("/* bytes %u..%u */ ", offset, offset + size - 1);
+}
+
+void
+tprint_extra_data_end(bool truncated)
+{
+	if (truncated)
+		tprint_more_data_follows();
+}
+
+void
 tprint_union_begin(void)
 {
 	tprint_color_seq(COLOR_PUNCT);
