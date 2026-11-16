@@ -318,6 +318,12 @@ tprint_list_end(void)
 {
 }
 
+void
+tprint_pair_begin(void)
+{
+	tprint_array_begin();
+}
+
 /* Syscall and function calls. */
 
 void

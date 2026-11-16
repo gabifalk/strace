@@ -57,6 +57,7 @@ extern void tprint_list_begin(void);
 extern void tprint_list_element_begin(void);
 extern void tprint_list_element_end(void);
 extern void tprint_list_end(void);
+extern void tprint_pair_begin(void);
 
 extern void tprints_syscall_name(const char *name);
 extern void tprints_arg_begin(const char *name);
