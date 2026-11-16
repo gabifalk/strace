@@ -338,7 +338,7 @@ extern void tprint_err(long long err, bool negated, const char *name);
 extern void tprint_signal(int nr, const char *name);
 extern void tprint_wait_status(int status, const struct xlat *events);
 extern void tprint_syscall_nr(unsigned long long nr, const char *name,
-			      const char *nr_prefix);
+			      const char *nr_prefix, unsigned int pers);
 extern void tprint_secontext(const char *ctx, unsigned int ctx_len,
 			     const char *expected, unsigned int expected_len,
 			     unsigned int style);
@@ -975,11 +975,13 @@ extern void tprint_vcpu_run_end(void);
 	do {								\
 		tprints_field_name(#field_);				\
 		const char *nr_prefix_ = NULL;				\
+		unsigned int pers_ = current_personality;		\
 		const unsigned long long ull_nr =			\
 			zero_extend_signed_to_ull((where_).field_);	\
 		const char *name = syscall_name_arch(ull_nr,		\
-					(audit_arch_), &nr_prefix_);	\
-		tprint_syscall_nr(ull_nr, name, nr_prefix_);		\
+					(audit_arch_), &nr_prefix_,	\
+					&pers_);			\
+		tprint_syscall_nr(ull_nr, name, nr_prefix_, pers_);	\
 	} while (0)
 
 # define PRINT_FIELD_MAC(where_, field_)				\
