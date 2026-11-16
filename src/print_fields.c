@@ -501,38 +501,77 @@ tprint_fd_set_end(void)
 void
 tprint_sigmask_begin(const uint32_t *mask, unsigned int nwords, bool inverted)
 {
-	if (inverted)
-		tprints_string("~");
-	tprints_string("[");
+	if (structured_output) {
+		char raw[sizeof("0x") + 2 * sizeof(uint32_t) * 8];
+		char *p = raw;
+
+		while (nwords > 0 && !mask[nwords - 1])
+			--nwords;
+		if (nwords > 8)
+			nwords = 8;
+
+		tprints_object_type("bitset");
+		if (nwords) {
+			p = xappendstr(raw, p, "%#x", mask[nwords - 1]);
+			for (unsigned int i = nwords - 1; i > 0; --i)
+				p = xappendstr(raw, p, "%08x", mask[i - 1]);
+			tprints_object_field_string("raw", raw);
+		} else {
+			tprints_object_field_string("raw", "0");
+		}
+		if (inverted)
+			tprints_object_field_bool("inverted", true);
+		tprints_object_field_begin("elems");
+		tprint_list_begin();
+	} else {
+		if (inverted)
+			tprints_string("~");
+		tprints_string("[");
+	}
 }
 
 void
 tprint_sigmask_next(void)
 {
-	tprints_string(" ");
+	if (!structured_output)
+		tprints_string(" ");
 }
 
 void
 tprint_sigmask_end(void)
 {
-	tprints_string("]");
+	if (structured_output) {
+		tprint_list_end();
+		tprint_object_field_end();
+	} else {
+		tprints_string("]");
+	}
 }
 
 void
 tprint_sigmask_member(unsigned int sig, const char *name)
 {
-	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
-		tprintf_string("%u", sig);
-	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
-		tprints_string(" /* ");
-	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_RAW) {
-		if (name)
-			tprints_string(name + 3);
-		else if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
+	if (structured_output) {
+		tprint_list_element_begin();
+		tprint_object_begin();
+		tprint_signal(sig, name);
+		tprint_object_end();
+		tprint_list_element_end();
+	} else {
+		if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
 			tprintf_string("%u", sig);
+		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+			tprints_string(" /* ");
+		if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_RAW) {
+			if (name)
+				tprints_string(name + 3);
+			else if (xlat_verbose(xlat_verbosity)
+				 != XLAT_STYLE_ABBREV)
+				tprintf_string("%u", sig);
+		}
+		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+			tprints_string(" */");
 	}
-	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
-		tprints_string(" */");
 }
 
 void
