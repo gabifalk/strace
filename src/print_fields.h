@@ -258,6 +258,9 @@ extern void tprint_ioctl_op_end(bool unknown, unsigned int dir,
 				unsigned int type, unsigned int nr,
 				unsigned int size,
 				const struct xlat *dir_xlat);
+extern void tprint_ioctl_cmds_reset(void);
+extern void tprint_ioctl_cmds_finish(void);
+extern void tprints_ioctl_cmd(const char *name);
 
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
