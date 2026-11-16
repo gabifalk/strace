@@ -133,6 +133,8 @@ extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
 			  unsigned int class, unsigned int level);
 extern void tprint_err(long long err, bool negated, const char *name);
 extern void tprint_signal(int nr, const char *name);
+extern void tprint_syscall_nr(unsigned long long nr, const char *name,
+			      const char *nr_prefix);
 extern void tprint_secontext(const char *ctx, unsigned int ctx_len,
 			     const char *expected, unsigned int expected_len,
 			     unsigned int style);
@@ -678,21 +680,7 @@ extern void tprint_io_dump_iov_end(void);
 			zero_extend_signed_to_ull((where_).field_);	\
 		const char *name = syscall_name_arch(ull_nr,		\
 					(audit_arch_), &nr_prefix_);	\
-		if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV	\
-		    || !nr_prefix_)					\
-			PRINT_VAL_U((where_).field_);			\
-		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_RAW	\
-		    || !name)						\
-			break;						\
-		if (!nr_prefix_ ||					\
-		    xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)	\
-			tprint_comment_begin();				\
-		if (nr_prefix_)						\
-			tprints_string(nr_prefix_);			\
-		tprints_string(name);					\
-		if (!nr_prefix_ ||					\
-		    xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)	\
-			tprint_comment_end();				\
+		tprint_syscall_nr(ull_nr, name, nr_prefix_);		\
 	} while (0)
 
 # define PRINT_FIELD_MAC(where_, field_)				\
