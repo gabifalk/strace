@@ -1072,6 +1072,20 @@ tprint_ioprio(unsigned int ioprio, bool signed_raw, const char *str,
 }
 
 void
+tprint_signal(int nr, const char *name)
+{
+	if (!name || xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
+		PRINT_VAL_D(nr);
+
+	if (name && xlat_verbose(xlat_verbosity) != XLAT_STYLE_RAW) {
+		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
+			tprints_comment(name);
+		else
+			tprints_string(name);
+	}
+}
+
+void
 tprint_secontext(const char *ctx, unsigned int ctx_len,
 		 const char *expected, unsigned int expected_len,
 		 unsigned int style)
