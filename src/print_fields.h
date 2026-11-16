@@ -132,6 +132,14 @@ extern void tprints_field_name(const char *name);
 extern void tprints_xlat_const(const char *str);
 extern void tprints_xlat_sym(const char *str);
 extern void tprints_xlat_dflt(const char *dflt);
+extern void tprint_xlat_flags_begin(uint64_t flags, const char *dflt,
+				    enum xlat_style style);
+extern void tprints_xlat_flags_sym(const char *sym, uint64_t val,
+				   uint64_t flags, unsigned int n,
+				   enum xlat_style style);
+extern int tprint_xlat_flags_end(uint64_t orig_flags, uint64_t flags,
+				 unsigned int n, const char *dflt,
+				 enum xlat_style style);
 
 extern void tprint_rlim(unsigned long long lim, const char *str,
 			bool infinity);
