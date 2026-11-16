@@ -120,6 +120,8 @@ extern int tprints_quoted_string(const char *str, unsigned int size,
 				 unsigned int style, const char *escape_chars);
 extern void tprint_var_count(unsigned long long addr, unsigned int count,
 			     bool unterminated);
+extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
+			  const char *str);
 extern void tprint_secontext(const char *ctx, unsigned int ctx_len,
 			     const char *expected, unsigned int expected_len,
 			     unsigned int style);
