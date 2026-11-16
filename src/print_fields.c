@@ -849,6 +849,11 @@ tprint_struct_mark_split(void)
 }
 
 void
+tprint_struct_split_entering_begin(void)
+{
+}
+
+void
 tprint_split_struct_entering_u(const char *name, unsigned long long val)
 {
 	if (structured_output) {
@@ -952,6 +957,27 @@ tprints_field_inout_u(const char *name, unsigned long long entering_val,
 			tprint_value_changed();
 			PRINT_VAL_U(exiting_val);
 		}
+	}
+}
+
+void
+tprints_field_xval_entering(const char *name, uint64_t val,
+			    const struct xlat *xlat, const char *dflt)
+{
+}
+
+void
+tprint_xval_exiting(const struct xlat *xlat, const char *dflt,
+		    uint64_t entering_val, uint64_t exiting_val,
+		    int exiting_state)
+{
+	printxval64(xlat, entering_val, dflt);
+	if (exiting_state) {
+		tprint_value_changed();
+		if (exiting_state > 0)
+			printxval64(xlat, exiting_val, dflt);
+		else
+			tprint_unavailable();
 	}
 }
 
@@ -2540,6 +2566,13 @@ tprint_var_count(unsigned long long addr, unsigned int count,
 		tprintf_comment("%u var%s%s", count, count == 1 ? "" : "s",
 				unterminated ? ", unterminated" : "");
 	}
+}
+
+void
+tprint_reserved_bytes_inline(const char *name, unsigned long long val,
+			     unsigned int first, unsigned int last)
+{
+	tprintf_comment("bytes %u..%u: %#llx", first, last, val);
 }
 
 void

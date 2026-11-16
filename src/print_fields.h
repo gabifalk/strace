@@ -133,6 +133,7 @@ extern void tprint_struct_exiting_abandon(void);
 extern void tprint_struct_exiting_abandon_more_data(void);
 extern void tprint_struct_resumed_begin(void);
 extern void tprint_struct_mark_split(void);
+extern void tprint_struct_split_entering_begin(void);
 extern void tprint_split_struct_entering_u(const char *name,
 					   unsigned long long val);
 extern void tprints_field_resumed_name(const char *name);
@@ -150,6 +151,12 @@ extern void tprints_field_repeated_u(const char *name,
 extern void tprints_field_inout_u(const char *name,
 				  unsigned long long entering_val,
 				  unsigned long long exiting_val);
+extern void tprints_field_xval_entering(const char *name, uint64_t val,
+					const struct xlat *xlat,
+					const char *dflt);
+extern void tprint_xval_exiting(const struct xlat *xlat, const char *dflt,
+				uint64_t entering_val, uint64_t exiting_val,
+				int exiting_state);
 extern void tprint_val_exiting_d(int entering_val, int exiting_val);
 extern void tprint_val_exiting_u(unsigned long long entering_val,
 				 unsigned long long exiting_val);
@@ -281,6 +288,9 @@ extern void tprint_port_range(unsigned int ports);
 extern void tprint_fourcc(unsigned int fourcc, const char *name);
 extern void tprint_var_count(unsigned long long addr, unsigned int count,
 			     bool unterminated);
+extern void tprint_reserved_bytes_inline(const char *name,
+					 unsigned long long val,
+					 unsigned int first, unsigned int last);
 extern void tprint_reserved_bits(unsigned long long val, unsigned int from,
 				 unsigned int to);
 extern void tprint_unused_bits(unsigned long long val, unsigned int first,
