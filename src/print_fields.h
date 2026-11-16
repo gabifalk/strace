@@ -205,7 +205,8 @@ extern void tprint_dev_t(unsigned long long dev, unsigned int dev_major,
 			 unsigned int dev_minor);
 extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
 			  const char *str, const struct xlat *class_xlat,
-			  unsigned int class, unsigned int level);
+			  unsigned int class, unsigned int level,
+			  enum xlat_style style);
 extern void tprints_namespace(const char *link);
 extern void tprints_uuid(const char *str);
 extern void tprint_err(long long err, bool negated, const char *name);
