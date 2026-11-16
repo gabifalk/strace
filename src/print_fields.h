@@ -252,6 +252,7 @@ extern void tprint_net_xval(const void *raw, unsigned int size,
 			    const char *dflt);
 extern void tprint_hton_xlat(unsigned long long stored, unsigned long long val,
 			     const char *sym, unsigned int size);
+extern void tprint_pit_count(unsigned long long count, unsigned int freq);
 extern bool tprint_qcmd_begin(unsigned int qcmd);
 extern void tprint_qcmd_next(void);
 extern void tprint_qcmd_end(void);
