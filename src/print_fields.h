@@ -131,6 +131,7 @@ extern void tprint_dev_t(unsigned long long dev, unsigned int dev_major,
 extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
 			  const char *str, const struct xlat *class_xlat,
 			  unsigned int class, unsigned int level);
+extern void tprints_uuid(const char *str);
 extern void tprint_err(long long err, bool negated, const char *name);
 extern void tprint_signal(int nr, const char *name);
 extern void tprint_syscall_nr(unsigned long long nr, const char *name,

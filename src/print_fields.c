@@ -1212,6 +1212,12 @@ tprint_ioprio(unsigned int ioprio, bool signed_raw, const char *str,
 }
 
 void
+tprints_uuid(const char *str)
+{
+	tprints_string(str);
+}
+
+void
 tprint_err(long long err, bool negated, const char *name)
 {
 	if (structured_output) {
