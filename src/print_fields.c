@@ -4297,12 +4297,40 @@ tprint_syscall_exit_event_end(void)
 	}
 }
 
+/* Event prefixes. */
+
+void
+tprintf_event_start(const char *type)
+{
+	(void) type;
+}
+
+void
+tprints_event_pid(int pid, const char *comm)
+{
+	(void) pid;
+	(void) comm;
+}
+
 /* Other events and data dumps. */
 
 void
-tprint_superseded(int old_pid)
+tprint_superseded(int pid, const char *comm, int old_pid)
 {
-	tprintf_string("+++ superseded by execve in pid %d +++", old_pid);
+	if (structured_output) {
+		tprintf_event_start("superseded");
+		tprints_event_pid(pid, comm);
+		tprints_object_field_begin("old_pid");
+		tprint_object_begin();
+		tprints_object_type("tid");
+		tprintf_object_field_string("raw", "%d", old_pid);
+		tprint_object_end();
+		tprint_object_field_end();
+		tprint_event_end();
+	} else {
+		tprintf_string("+++ superseded by execve in pid %d +++",
+			       old_pid);
+	}
 }
 
 static struct {
