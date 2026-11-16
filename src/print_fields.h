@@ -16,6 +16,8 @@
 # include <stdint.h>
 # include "xlat.h"
 
+struct tcb;
+
 # define structured_output 0
 
 /*
@@ -416,6 +418,10 @@ extern void tprint_syscall_poked_args(unsigned int poked);
 extern void tprint_value_sanitized(void);
 extern void tprint_exit_args_lost(void);
 extern void tprint_event_end(void);
+extern void tprint_event_trailers(void (*print_fn)(struct tcb *),
+				  struct tcb *tcp);
+extern void tprint_line_trailers(void (*print_fn)(struct tcb *),
+				 struct tcb *tcp);
 extern void tprint_syscall_exit_line_end(void);
 extern void tprint_syscall_exit_event_end(void);
 
