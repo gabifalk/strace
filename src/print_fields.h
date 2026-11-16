@@ -13,6 +13,7 @@
 # include "static_assert.h"
 # include <stdbool.h>
 # include <stddef.h>
+# include "xlat.h"
 
 # define structured_output 0
 
@@ -121,7 +122,8 @@ extern int tprints_quoted_string(const char *str, unsigned int size,
 extern void tprint_var_count(unsigned long long addr, unsigned int count,
 			     bool unterminated);
 extern void tprint_ioprio(unsigned int ioprio, bool signed_raw,
-			  const char *str);
+			  const char *str, const struct xlat *class_xlat,
+			  unsigned int class, unsigned int level);
 extern void tprint_secontext(const char *ctx, unsigned int ctx_len,
 			     const char *expected, unsigned int expected_len,
 			     unsigned int style);
