@@ -492,6 +492,27 @@ tprint_associated_info_end(void)
 }
 
 void
+tprints_fd_info_string(const char *type, const char *str)
+{
+	tprint_associated_info_begin();
+	tprints_string(str);
+	tprint_associated_info_end();
+}
+
+void
+tprints_assoc_type_string(const char *type, const char *str, size_t len,
+			  bool deleted)
+{
+	tprint_associated_info_begin();
+	print_quoted_string_ex(str, len,
+			       QUOTE_OMIT_LEADING_TRAILING_QUOTES, "<>");
+	tprint_associated_info_end();
+
+	if (deleted)
+		tprints_string("(deleted)");
+}
+
+void
 tprint_more_data_follows(void)
 {
 	tprint_color_seq(COLOR_PUNCT);
