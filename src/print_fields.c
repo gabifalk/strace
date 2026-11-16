@@ -671,6 +671,15 @@ tprint_struct_entering_end(void)
 }
 
 void
+tprint_struct_entering_end_next(void)
+{
+	if (structured_output)
+		tprint_struct_end();
+	else
+		tprint_struct_next();
+}
+
+void
 tprint_struct_exiting_begin(unsigned int index, const char *name)
 {
 	if (structured_output) {
@@ -712,6 +721,15 @@ tprint_struct_exiting_abandon(void)
 {
 	if (!structured_output)
 		tprint_struct_end();
+}
+
+void
+tprint_struct_exiting_abandon_more_data(void)
+{
+	if (!structured_output) {
+		tprint_more_data_follows();
+		tprint_struct_end();
+	}
 }
 
 void
