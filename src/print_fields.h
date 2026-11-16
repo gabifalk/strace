@@ -153,6 +153,8 @@ extern void tprint_flags_group_end(void);
 extern void tprint_flags_end(void);
 extern void tprint_flags_value_begin(unsigned long long raw);
 extern void tprint_flags_value_or(void);
+extern void tprint_flags_value_or_flags(const struct xlat *xlat,
+					uint64_t flags);
 extern void tprint_flags_value_end(void);
 extern bool tprint_xlat_flags_value_begin(unsigned long long raw,
 					  enum xlat_style style);

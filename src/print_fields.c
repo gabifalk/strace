@@ -1397,6 +1397,13 @@ tprint_flags_value_or(void)
 }
 
 void
+tprint_flags_value_or_flags(const struct xlat *xlat, uint64_t flags)
+{
+	tprint_flags_value_or();
+	printflags64_in(xlat, flags, NULL);
+}
+
+void
 tprint_flags_value_end(void)
 {
 	if (structured_output) {
