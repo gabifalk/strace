@@ -132,6 +132,7 @@ extern void tprint_secontext_pid(const char *ctx, unsigned int ctx_len,
 				 unsigned int style);
 extern void tprint_ticks(unsigned long long val, long freq,
 			 unsigned int precision);
+extern void tprint_ticks_d(long long val, long freq, unsigned int precision);
 
 extern void tprint_sysret_begin(void);
 extern void tprints_sysret_next(const char *name);
