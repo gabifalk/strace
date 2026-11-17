@@ -1,0 +1,43 @@
+#!/bin/sh
+#
+# Check that with -ff every output file of strace -J starts with the JSONL
+# header event.
+#
+# Copyright (c) 2026 The strace developers.
+# All rights reserved.
+#
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+. "${srcdir=.}/init.sh"
+
+features="$($STRACE --version | sed -n 's/^Optional features enabled: //p')"
+[ "$features" = '(none)' ] && features=
+
+caps=
+for tok in $features; do
+	case "$tok" in
+	no-*)	obj="{\"name\": \"${tok#no-}\", \"disabled\": true}" ;;
+	*=*)	obj="{\"name\": \"${tok%%=*}\", \"value\": \"${tok#*=}\"}" ;;
+	*)	obj="{\"name\": \"$tok\"}" ;;
+	esac
+	caps="${caps:+$caps, }$obj"
+done
+
+ver="$(get_config_str PACKAGE_VERSION)"
+pers="$(../print_personality_names)"
+
+cat > "$EXP" <<__EOF__
+{"event": "header", "version": 1, "strace_version": "$ver", "format": "jsonl-merged", "personalities": $pers, "capabilities": [$caps]}
+__EOF__
+
+run_strace --jsonl=merged -ff -qq -e signal=none -e trace=chdir ../fork-f
+
+n=0
+for f in $(set +f; echo "$LOG".*); do
+	[ -f "$f" ] || continue
+	head -n 1 < "$f" > "$OUT"
+	match_diff "$OUT" "$EXP"
+	n=$((n + 1))
+done
+[ "$n" -ge 2 ] ||
+	fail_ "expected at least 2 per-process output files, found $n"

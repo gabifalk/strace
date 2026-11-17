@@ -980,6 +980,7 @@ MISC_TESTS = \
 	strace-E-override.test \
 	strace-E-unset.test \
 	strace-E.test \
+	strace-J-header-ff.test \
 	strace-J-header-merged.test \
 	strace-J-header-split.test \
 	strace-J-syscall-times.test \
