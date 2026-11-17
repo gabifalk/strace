@@ -634,6 +634,10 @@ csc_column_name(uint8_t col)
 	case CSC_CALLS:      return "calls";
 	case CSC_ERRORS:     return "errors";
 	case CSC_SC_NAME:    return "syscall";
+	case CSC_TIME_WALL_TOTAL: return "wall_total";
+	case CSC_TIME_WALL_MIN:   return "wall_min";
+	case CSC_TIME_WALL_MAX:   return "wall_max";
+	case CSC_TIME_WALL_AVG:   return "wall_avg";
 	default:             return NULL;
 	}
 }
@@ -934,6 +938,11 @@ call_summary_pers(FILE *outf)
 			.min_time = ts_float(&cc->time_min),
 			.max_time = ts_float(&cc->time_max),
 			.avg_time = ts_float(&cc->time_avg),
+			.wall = summary_needs_wall(),
+			.wall_total = ts_float(&cc->wall_time),
+			.wall_min = ts_float(&cc->wall_time_min),
+			.wall_max = ts_float(&cc->wall_time_max),
+			.wall_avg = ts_float(&cc->wall_time_avg),
 			.calls = cc->calls,
 			.errors = cc->errors,
 		};
@@ -945,6 +954,11 @@ call_summary_pers(FILE *outf)
 		.min_time = ts_float(stats.tv_min),
 		.max_time = ts_float(stats.tv_max),
 		.avg_time = stats.float_tv_cum / stats.call_cum,
+		.wall = summary_needs_wall(),
+		.wall_total = stats.float_tv_wall_cum,
+		.wall_min = ts_float(stats.tv_wall_min),
+		.wall_max = ts_float(stats.tv_wall_max),
+		.wall_avg = stats.float_tv_wall_cum / stats.call_cum,
 		.calls = stats.call_cum,
 		.errors = stats.error_cum,
 	};

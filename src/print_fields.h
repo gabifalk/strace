@@ -28,6 +28,11 @@ struct summary_row {
 	double min_time;
 	double max_time;
 	double avg_time;
+	bool wall;
+	double wall_total;
+	double wall_min;
+	double wall_max;
+	double wall_avg;
 	uint64_t calls;
 	uint64_t errors;
 };

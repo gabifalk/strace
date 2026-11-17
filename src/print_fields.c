@@ -4694,6 +4694,13 @@ tprint_summary_row(unsigned int personality, const struct summary_row *row,
 	tprintf_object_field_string("avg_time", "%.9f", row->avg_time);
 	tprintf_object_field_string("min_time", "%.6f", row->min_time);
 	tprintf_object_field_string("max_time", "%.6f", row->max_time);
+	if (row->wall) {
+		tprintf_object_field_string("wall_total", "%.6f",
+					    row->wall_total);
+		tprintf_object_field_string("wall_min", "%.6f", row->wall_min);
+		tprintf_object_field_string("wall_max", "%.6f", row->wall_max);
+		tprintf_object_field_string("wall_avg", "%.9f", row->wall_avg);
+	}
 	tprint_event_end();
 	tprint_newline();
 	line_ended();
