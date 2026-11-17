@@ -245,6 +245,8 @@ extern void tprints_shift_value_xlat_u(unsigned long long raw,
 				      unsigned int amount, const char *shift);
 extern void tprint_shift_value_begin(unsigned long long raw);
 extern void tprint_shift_value_end_u(unsigned int amount);
+extern void tprint_shift_value_end_u_dflt(unsigned int amount,
+					 const char *dflt);
 extern void tprints_shift_value_end(const char *shift);
 extern void tprint_shift_value_end_xlat(unsigned int amount,
 					const char *shift);

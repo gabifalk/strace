@@ -1908,6 +1908,19 @@ tprint_shift_value_end_u(unsigned int amount)
 }
 
 void
+tprint_shift_value_end_u_dflt(unsigned int amount, const char *dflt)
+{
+	if (structured_output) {
+		if (dflt)
+			tprints_object_field_string("sym_pattern", dflt);
+		tprint_shift_value_end_u(amount);
+	} else {
+		tprint_shift_value_end_u(amount);
+		tprints_comment(dflt);
+	}
+}
+
+void
 tprints_shift_value_end(const char *shift)
 {
 	if (structured_output) {
