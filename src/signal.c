@@ -842,9 +842,11 @@ SYS_FUNC(rt_sigtimedwait_time64)
 
 SYS_FUNC(restart_syscall)
 {
-	tprints_string("<... resuming interrupted ");
-	tprints_syscall_name(tcp->s_prev_ent ? tcp->s_prev_ent->sys_name : NULL);
-	tprints_string(" ...>");
+	const struct_sysent *const ent = tcp->s_prev_ent;
+
+	tprint_resuming_syscall(ent ? ent->sys_name : NULL,
+				ent ? (unsigned long long) (ent - sysent) : -1ULL,
+				current_personality);
 
 	return RVAL_DECODED;
 }

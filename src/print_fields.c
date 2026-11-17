@@ -4596,6 +4596,23 @@ tprint_instruction_pointer(bool known, unsigned long long ip,
 /* Other events and data dumps. */
 
 void
+tprint_resuming_syscall(const char *name, unsigned long long nr,
+			unsigned int pers)
+{
+	if (structured_output) {
+		tprints_arg_name_unconditionally_at(0, "interrupted");
+		if (name)
+			tprint_syscall_nr(nr, name, NULL, pers);
+		else
+			tprint_unavailable();
+	} else {
+		tprints_string("<... resuming interrupted ");
+		tprints_syscall_name(name);
+		tprints_string(" ...>");
+	}
+}
+
+void
 tprint_superseded(int pid, const char *comm, int old_pid)
 {
 	if (structured_output) {
