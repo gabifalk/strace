@@ -3650,15 +3650,19 @@ tprint_ax25_addr(const void *call, unsigned int size, enum xlat_style style,
 	}
 }
 
+/*
+ * Print an unsigned value `val' that the tracee stores at `raw' in network
+ * byte order in `size' bytes.
+ */
 void
-tprint_net_port(const void *raw, unsigned int port)
+tprint_net_uint(const void *raw, unsigned int size, unsigned long long val)
 {
 	if (structured_output) {
-		PRINT_VAL_U(port);
-		tprint_fn_hton_end(2);
+		PRINT_VAL_U(val);
+		tprint_fn_hton_end(size);
 	} else {
 		if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
-			print_quoted_string(raw, 2, QUOTE_FORCE_HEX);
+			print_quoted_string(raw, size, QUOTE_FORCE_HEX);
 
 		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_RAW)
 			return;
@@ -3666,13 +3670,19 @@ tprint_net_port(const void *raw, unsigned int port)
 		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
 			tprint_comment_begin();
 
-		tprint_fn_hton_begin(2);
-		PRINT_VAL_U(port);
-		tprint_fn_hton_end(2);
+		tprint_fn_hton_begin(size);
+		PRINT_VAL_U(val);
+		tprint_fn_hton_end(size);
 
 		if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
 			tprint_comment_end();
 	}
+}
+
+void
+tprint_net_port(const void *raw, unsigned int port)
+{
+	tprint_net_uint(raw, 2, port);
 }
 
 void

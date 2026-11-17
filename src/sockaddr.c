@@ -216,23 +216,8 @@ print_sockaddr_data_in6(struct tcb *tcp, const void *const buf,
 	PRINT_FIELD_NET_PORT(*sa_in6, sin6_port);
 	tprint_struct_next();
 	tprints_field_name("sin6_flowinfo");
-	if (xlat_verbose(xlat_verbosity) != XLAT_STYLE_ABBREV)
-		print_quoted_string((const char*) &sa_in6->sin6_flowinfo,
-				    sizeof(sa_in6->sin6_flowinfo),
-				    QUOTE_FORCE_HEX);
-
-	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
-		tprint_comment_begin();
-
-	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE ||
-	    xlat_verbose(xlat_verbosity) == XLAT_STYLE_ABBREV) {
-		tprint_fn_hton_begin(sizeof(sa_in6->sin6_flowinfo));
-		PRINT_VAL_U(ntohl(sa_in6->sin6_flowinfo));
-		tprint_fn_hton_end(sizeof(sa_in6->sin6_flowinfo));
-	}
-
-	if (xlat_verbose(xlat_verbosity) == XLAT_STYLE_VERBOSE)
-		tprint_comment_end();
+	tprint_net_uint(&sa_in6->sin6_flowinfo, sizeof(sa_in6->sin6_flowinfo),
+			ntohl(sa_in6->sin6_flowinfo));
 
 	tprint_struct_next();
 	PRINT_FIELD_INET_ADDR(*sa_in6, sin6_addr, AF_INET6);
