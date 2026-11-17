@@ -143,8 +143,7 @@ print_open_modes_result(struct tcb *const tcp, const unsigned long long val)
 {
 	tprint_sysret_value_begin(val, true);
 	tprints_sysret_result_note("flags ");
-	print_xlat_ex(val, sprint_open_modes(val) + sizeof("flags"),
-		      XLAT_STYLE_ABBREV);
+	tprint_open_modes_ex(val, XLAT_STYLE_ABBREV);
 	tprint_sysret_result_end();
 }
 

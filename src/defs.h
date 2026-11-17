@@ -1484,7 +1484,7 @@ extern kernel_ulong_t
 decode_netlink(struct tcb *, int fd, kernel_ulong_t addr, kernel_ulong_t len);
 
 extern void tprint_open_modes(unsigned int);
-extern const char *sprint_open_modes(unsigned int);
+extern void tprint_open_modes_ex(unsigned int, enum xlat_style);
 
 extern void
 decode_seccomp_fprog(struct tcb *, kernel_ulong_t addr);

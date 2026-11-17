@@ -64,67 +64,41 @@ done:		;
  * low bits of the open(2) flags define access mode,
  * other bits are real flags.
  */
-static const char *
-sprint_open_mode_flags(uint64_t flags, ...)
-{
-	static char outstr[sizeof("flags O_ACCMODE")];
-	char *p;
-	char sep;
-	const char *str;
-
-	sep = ' ';
-	p = stpcpy(outstr, "flags");
-	str = xlookup(open_access_modes, flags & 3);
-	if (str) {
-		*p++ = sep;
-		p = stpcpy(p, str);
-		flags &= ~(uint64_t) 3;
-		if (!flags)
-			return outstr;
-		sep = '|';
-	}
-	*p = '\0';
-
-	va_list args;
-	va_start(args, flags);
-	str = sprintflags_exv(outstr, flags, sep, XLAT_STYLE_ABBREV, args);
-	va_end(args);
-
-	return str ?: outstr;
-}
-
-static const char *
-sprint_open_modes64(uint64_t flags)
-{
-	return sprint_open_mode_flags(flags, open_mode_flags, NULL);
-}
-
-const char *
-sprint_open_modes(unsigned int flags)
-{
-	return sprint_open_modes64(flags);
-}
-
 static void
-tprint_open_modes64(uint64_t flags)
+print_open_mode_flags(uint64_t flags, enum xlat_style style,
+		      const struct xlat *more_flags)
 {
-	print_xlat_ex(flags, sprint_open_modes64(flags) + sizeof("flags"),
-		      XLAT_STYLE_DEFAULT);
+	if (!tprint_xlat_flags_value_begin(flags, style))
+		return;
+
+	printxval_ex(open_access_modes, flags & 3, NULL, XLAT_STYLE_ABBREV);
+	flags &= ~(uint64_t) 3;
+
+	if (flags) {
+		tprint_flags_value_or();
+		printflags_ex(flags, NULL, XLAT_STYLE_ABBREV,
+			      open_mode_flags, more_flags, NULL);
+	}
+
+	tprint_xlat_flags_value_end(style);
 }
+
+void
+tprint_open_modes_ex(unsigned int flags, enum xlat_style style)
+{
+	print_open_mode_flags(flags, style, NULL);
+}
+
 void
 tprint_open_modes(unsigned int flags)
 {
-	tprint_open_modes64(flags);
+	tprint_open_modes_ex(flags, XLAT_STYLE_DEFAULT);
 }
 
 static void
 tprint_open_how_flags(uint64_t flags)
 {
-	print_xlat_ex(flags,
-		      sprint_open_mode_flags(flags, open_mode_flags,
-					    openat2_flags, NULL)
-			+ sizeof("flags"),
-		      XLAT_STYLE_DEFAULT);
+	print_open_mode_flags(flags, XLAT_STYLE_DEFAULT, openat2_flags);
 }
 
 static int
