@@ -546,6 +546,7 @@ jsonl-aio
 jsonl-bpf
 jsonl-chdir
 jsonl-clock_gettime
+jsonl-clone
 jsonl-clone3
 jsonl-clone_untraced
 jsonl-close_range

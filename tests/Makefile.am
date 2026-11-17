@@ -289,6 +289,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-bpf \
 	jsonl-chdir \
 	jsonl-clock_gettime \
+	jsonl-clone \
 	jsonl-clone3 \
 	jsonl-clone_untraced \
 	jsonl-close_range \
@@ -1161,6 +1162,7 @@ EXTRA_DIST = \
 	jsonl-bpf.c \
 	jsonl-chdir.c \
 	jsonl-clock_gettime.c \
+	jsonl-clone.c \
 	jsonl-clone3.c \
 	jsonl-clone_untraced.c \
 	jsonl-close_range.c \
