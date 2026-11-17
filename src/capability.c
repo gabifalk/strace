@@ -78,16 +78,26 @@ print_cap_header(struct tcb *const tcp, const kernel_ulong_t addr,
 static void
 print_cap_bits(const uint32_t lo, const uint32_t hi)
 {
-	tprint_flags_begin();
-	if (lo || !hi)
+	if (!lo && !hi) {
+		printflags_in(cap_mask0, 0, "CAP_???");
+		return;
+	}
+
+	tprint_flags_groups_begin((uint64_t) hi << 32 | lo);
+	if (lo) {
+		tprint_flags_group_begin(lo);
 		printflags_in(cap_mask0, lo, "CAP_???");
+		tprint_flags_group_end();
+	}
 
 	if (hi) {
 		if (lo)
-			tprint_flags_or();
+			tprint_flags_groups_next();
+		tprint_flags_group_begin(hi);
 		printflags_in(cap_mask1, hi, "CAP_???");
+		tprint_flags_group_end();
 	}
-	tprint_flags_end();
+	tprint_flags_groups_end();
 }
 
 static void
