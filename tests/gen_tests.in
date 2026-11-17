@@ -573,6 +573,7 @@ jsonl-merged-copy_file_range	-e trace=copy_file_range
 jsonl-merged-dup-y	-y -e trace=dup
 jsonl-merged-dup-yy	-yy -e trace=dup
 jsonl-merged-execve	-e trace=execve --trace-path=/nonexistent/jsonl_execve_xyz
+jsonl-merged-execve-detach	-e trace=execve -b execve --trace-path=/proc/self/exe
 jsonl-merged-execveat-thread	-f -qq -e trace=execveat
 jsonl-merged-exit_args_lost	-f -qqq -e trace=readv
 jsonl-merged-fanotify_init	-e trace=fanotify_init
@@ -705,6 +706,7 @@ jsonl-merged-pidfd_send_signal	-e trace=pidfd_send_signal
 jsonl-merged-poke	-e trace=dup,dup2 -e inject=dup:poke_enter=arg1=100 -e inject=dup2:poke_enter=arg2=101:retval=42
 jsonl-merged-ppoll	-e trace=ppoll
 jsonl-merged-prctl	-e trace=prctl -e inject=prctl:retval=0x20005
+jsonl-merged-restart_syscall	-e trace=clock_nanosleep,restart_syscall -e signal=none
 jsonl-merged-sched_getaffinity	-e trace=sched_getaffinity
 jsonl-merged-recvfrom	-e trace=recvfrom
 jsonl-merged-recvmsg	-e trace=recvmsg
@@ -787,6 +789,7 @@ jsonl-split-copy_file_range	-e trace=copy_file_range
 jsonl-split-dup-y	-y -e trace=dup
 jsonl-split-dup-yy	-yy -e trace=dup
 jsonl-split-execve	-e trace=execve --trace-path=/nonexistent/jsonl_execve_xyz
+jsonl-split-execve-detach	-e trace=execve -b execve --trace-path=/proc/self/exe
 jsonl-split-execveat-thread	-f -qq -e trace=execveat
 jsonl-split-exit_args_lost	-f -qqq -e trace=readv
 jsonl-split-fanotify_init	-e trace=fanotify_init
@@ -919,6 +922,7 @@ jsonl-split-pidfd_send_signal	-e trace=pidfd_send_signal
 jsonl-split-poke	-e trace=dup,dup2 -e inject=dup:poke_enter=arg1=100 -e inject=dup2:poke_enter=arg2=101:retval=42
 jsonl-split-ppoll	-e trace=ppoll
 jsonl-split-prctl	-e trace=prctl -e inject=prctl:retval=0x20005
+jsonl-split-restart_syscall	-e trace=clock_nanosleep,restart_syscall -e signal=none
 jsonl-split-sched_getaffinity	-e trace=sched_getaffinity
 jsonl-split-recvfrom	-e trace=recvfrom
 jsonl-split-recvmsg	-e trace=recvmsg

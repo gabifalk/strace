@@ -298,6 +298,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-dup-y \
 	jsonl-dup-yy \
 	jsonl-execve \
+	jsonl-execve-detach \
 	jsonl-execveat-thread \
 	jsonl-exit_args_lost \
 	jsonl-fanotify_init \
@@ -434,6 +435,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-poke \
 	jsonl-ppoll \
 	jsonl-prctl \
+	jsonl-restart_syscall \
 	jsonl-sched_getaffinity \
 	jsonl-recvfrom \
 	jsonl-recvmsg \
@@ -1170,6 +1172,7 @@ EXTRA_DIST = \
 	jsonl-copy_file_range.c \
 	jsonl-dup-y.c \
 	jsonl-dup-yy.c \
+	jsonl-execve-detach.c \
 	jsonl-execve.c \
 	jsonl-execveat-thread.c \
 	jsonl-exit_args_lost.c \
@@ -1306,6 +1309,7 @@ EXTRA_DIST = \
 	jsonl-poke.c \
 	jsonl-ppoll.c \
 	jsonl-prctl.c \
+	jsonl-restart_syscall.c \
 	jsonl-sched_getaffinity.c \
 	jsonl-recvfrom.c \
 	jsonl-recvmsg.c \
