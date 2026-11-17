@@ -587,6 +587,7 @@ jsonl-merged-fcntl-sig	-e trace=fcntl
 jsonl-merged-file_setattr	-e trace=file_setattr
 jsonl-merged-fork-f	-qq -f -e signal=none -e trace=chdir
 jsonl-merged-fsconfig	-s300 -y -e trace=fsconfig
+jsonl-merged-futex_waitv	-v -e trace=futex_waitv
 jsonl-merged-get_mempolicy	-s3 -e trace=get_mempolicy
 jsonl-merged-get_thread_area	-e trace=get_thread_area
 jsonl-merged-getcpu	-e trace=getcpu
@@ -806,6 +807,7 @@ jsonl-split-fcntl-sig	-e trace=fcntl
 jsonl-split-file_setattr	-e trace=file_setattr
 jsonl-split-fork-f	-qq -f -e signal=none -e trace=chdir
 jsonl-split-fsconfig	-s300 -y -e trace=fsconfig
+jsonl-split-futex_waitv	-v -e trace=futex_waitv
 jsonl-split-get_mempolicy	-s3 -e trace=get_mempolicy
 jsonl-split-get_thread_area	-e trace=get_thread_area
 jsonl-split-getcpu	-e trace=getcpu

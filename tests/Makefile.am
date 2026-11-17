@@ -312,6 +312,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-file_setattr \
 	jsonl-fork-f \
 	jsonl-fsconfig \
+	jsonl-futex_waitv \
 	jsonl-get_mempolicy \
 	jsonl-get_thread_area \
 	jsonl-getcpu \
@@ -1193,6 +1194,7 @@ EXTRA_DIST = \
 	jsonl-file_setattr.c \
 	jsonl-fork-f.c \
 	jsonl-fsconfig.c \
+	jsonl-futex_waitv.c \
 	jsonl-get_mempolicy.c \
 	jsonl-get_thread_area.c \
 	jsonl-getcpu.c \

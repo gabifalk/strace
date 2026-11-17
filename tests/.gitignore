@@ -569,6 +569,7 @@ jsonl-fcntl-sig
 jsonl-file_setattr
 jsonl-fork-f
 jsonl-fsconfig
+jsonl-futex_waitv
 jsonl-get_mempolicy
 jsonl-get_thread_area
 jsonl-getcpu
