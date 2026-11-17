@@ -287,6 +287,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-adjtimex \
 	jsonl-aio \
 	jsonl-bpf \
+	jsonl-capset \
 	jsonl-chdir \
 	jsonl-clock_gettime \
 	jsonl-clone \
@@ -295,6 +296,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-close_range \
 	jsonl-connect-sockaddr \
 	jsonl-copy_file_range \
+	jsonl-delayed \
 	jsonl-dup-y \
 	jsonl-dup-yy \
 	jsonl-execve \
@@ -479,6 +481,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-statx \
 	jsonl-stopped \
 	jsonl-summary \
+	jsonl-summary-wall \
 	jsonl-superseded \
 	jsonl-swapon \
 	jsonl-sysinfo \
@@ -1163,6 +1166,7 @@ EXTRA_DIST = \
 	jsonl-adjtimex.c \
 	jsonl-aio.c \
 	jsonl-bpf.c \
+	jsonl-capset.c \
 	jsonl-chdir.c \
 	jsonl-clock_gettime.c \
 	jsonl-clone.c \
@@ -1171,6 +1175,7 @@ EXTRA_DIST = \
 	jsonl-close_range.c \
 	jsonl-connect-sockaddr.c \
 	jsonl-copy_file_range.c \
+	jsonl-delayed.c \
 	jsonl-dup-y.c \
 	jsonl-dup-yy.c \
 	jsonl-execve-detach.c \
@@ -1353,6 +1358,7 @@ EXTRA_DIST = \
 	jsonl-status-none.c \
 	jsonl-statx.c \
 	jsonl-stopped.c \
+	jsonl-summary-wall.c \
 	jsonl-summary.c \
 	jsonl-superseded.c \
 	jsonl-swapon.c \

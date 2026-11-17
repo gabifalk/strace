@@ -544,6 +544,7 @@ jsonl-access-secontext
 jsonl-adjtimex
 jsonl-aio
 jsonl-bpf
+jsonl-capset
 jsonl-chdir
 jsonl-clock_gettime
 jsonl-clone
@@ -552,6 +553,7 @@ jsonl-clone_untraced
 jsonl-close_range
 jsonl-connect-sockaddr
 jsonl-copy_file_range
+jsonl-delayed
 jsonl-dup-y
 jsonl-dup-yy
 jsonl-execve
@@ -736,6 +738,7 @@ jsonl-status-none
 jsonl-statx
 jsonl-stopped
 jsonl-summary
+jsonl-summary-wall
 jsonl-superseded
 jsonl-swapon
 jsonl-sysinfo

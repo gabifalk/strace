@@ -562,6 +562,7 @@ jsonl-merged-access	-e trace=access --trace-path=strace_enoent_xyz
 jsonl-merged-access-secontext	--secontext --trace-path=access_sample -e trace=access
 jsonl-merged-adjtimex	-e trace=adjtimex
 jsonl-merged-aio	-e trace=io_submit
+jsonl-merged-capset	-e trace=capset
 jsonl-merged-chdir	-e trace=chdir
 jsonl-merged-clock_gettime	-e trace=clock_gettime
 jsonl-merged-clone	-e trace=clone -e inject=clone:retval=42
@@ -570,6 +571,7 @@ jsonl-merged-clone_untraced	+jsonl-clone_untraced.sh -f -qq -e signal=none --sec
 jsonl-merged-close_range	-e trace=close_range
 jsonl-merged-connect-sockaddr	-e trace=connect
 jsonl-merged-copy_file_range	-e trace=copy_file_range
+jsonl-merged-delayed	-e trace=sched_yield -e inject=sched_yield:delay_enter=1
 jsonl-merged-dup-y	-y -e trace=dup
 jsonl-merged-dup-yy	-yy -e trace=dup
 jsonl-merged-execve	-e trace=execve --trace-path=/nonexistent/jsonl_execve_xyz
@@ -748,6 +750,7 @@ jsonl-merged-status-none	-e trace=all --status=none
 jsonl-merged-statx	-e trace=statx --trace-fds=9
 jsonl-merged-stopped	-qq -f -e signal=SIGSTOP -e trace=none
 jsonl-merged-summary	+jsonl-summary.sh -q -c -S name -U name,calls,errors -e trace='chdir,getpid,?getgid32'
+jsonl-merged-summary-wall	+jsonl-summary.sh -q -c -U name,calls,wall-total,wall-avg -e trace=chdir
 jsonl-merged-superseded	-qq -f -e trace=none
 jsonl-merged-swapon	-e trace=swapon
 jsonl-merged-sysinfo	-e trace=sysinfo
@@ -778,6 +781,7 @@ jsonl-split-access	-e trace=access --trace-path=strace_enoent_xyz
 jsonl-split-access-secontext	--secontext --trace-path=access_sample -e trace=access
 jsonl-split-adjtimex	-e trace=adjtimex
 jsonl-split-aio	-e trace=io_submit
+jsonl-split-capset	-e trace=capset
 jsonl-split-chdir	-e trace=chdir
 jsonl-split-clock_gettime	-e trace=clock_gettime
 jsonl-split-clone	-e trace=clone -e inject=clone:retval=42
@@ -786,6 +790,7 @@ jsonl-split-clone_untraced	+jsonl-clone_untraced.sh -f -qq -e signal=none --secc
 jsonl-split-close_range	-e trace=close_range
 jsonl-split-connect-sockaddr	-e trace=connect
 jsonl-split-copy_file_range	-e trace=copy_file_range
+jsonl-split-delayed	-e trace=sched_yield -e inject=sched_yield:delay_enter=1
 jsonl-split-dup-y	-y -e trace=dup
 jsonl-split-dup-yy	-yy -e trace=dup
 jsonl-split-execve	-e trace=execve --trace-path=/nonexistent/jsonl_execve_xyz
@@ -964,6 +969,7 @@ jsonl-split-status-none	-e trace=all --status=none
 jsonl-split-statx	-e trace=statx --trace-fds=9
 jsonl-split-stopped	-qq -f -e signal=SIGSTOP -e trace=none
 jsonl-split-summary	+jsonl-summary.sh -q -c -S name -U name,calls,errors -e trace='chdir,getpid,?getgid32'
+jsonl-split-summary-wall	+jsonl-summary.sh -q -c -U name,calls,wall-total,wall-avg -e trace=chdir
 jsonl-split-superseded	-qq -f -e trace=none
 jsonl-split-swapon	-e trace=swapon
 jsonl-split-sysinfo	-e trace=sysinfo

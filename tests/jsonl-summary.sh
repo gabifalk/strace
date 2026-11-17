@@ -28,6 +28,7 @@ run_prog "$prog" > "$EXP"
 run_strace $jflag "$@" "$prog" > /dev/null
 sed -E -n '2,$ {
 	s/"(total|avg|min|max)_time": "[0-9.]+"/"\1_time": "N"/g
+	s/"wall_(total|min|max|avg)": "[0-9.]+"/"wall_\1": "N"/g
 	/"event": "summary",/ s/"time_percent": "[0-9.]+"/"time_percent": "N"/
 	p
 }' < "$LOG" > "$OUT"
