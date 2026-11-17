@@ -1,0 +1,36 @@
+#!/bin/sh -efu
+#
+# Check that strace -J skips get_regs for filtered syscalls as the
+# traditional output does: with every syscall filtered, it issues as many
+# ptrace syscalls as without -J, and fewer than when tracing them all.
+#
+# Copyright (c) 2026 The strace developers.
+# All rights reserved.
+#
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+. "${srcdir=.}/init.sh"
+
+check_prog grep
+run_prog ../gettid > /dev/null
+
+count_ptrace()
+{
+	local out
+	out="$1"; shift
+	$STRACE -qq -esignal=none -eraw=all -eptrace \
+		-o "|grep -c ^ptrace > $out" \
+		-- "$STRACE_EXE" -o "$LOG" -qq -esignal=none -eraw=all "$@" \
+		../gettid > /dev/null ||
+		fail_ "$STRACE $* failed"
+}
+
+count_ptrace trad-none -etrace=none
+for fmt in split merged; do
+	count_ptrace "$fmt-none" --jsonl=$fmt -etrace=none
+	count_ptrace "$fmt-all" --jsonl=$fmt -etrace=all
+	[ "$(cat "$fmt-none")" -eq "$(cat trad-none)" ] ||
+		fail_ "--jsonl=$fmt issued $(cat "$fmt-none") ptrace syscalls with every syscall filtered, $(cat trad-none) expected"
+	[ "$(cat "$fmt-all")" -gt "$(cat "$fmt-none")" ] ||
+		fail_ "--jsonl=$fmt failed to skip get_regs for filtered syscalls"
+done

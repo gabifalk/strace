@@ -1,0 +1,30 @@
+#!/bin/sh -efu
+#
+# Check that --color=always and --hyperlink=always add no escape sequences
+# to the output of strace -J.
+#
+# Copyright (c) 2026 The strace developers.
+# All rights reserved.
+#
+# SPDX-License-Identifier: GPL-2.0-or-later
+
+. "${srcdir=.}/init.sh"
+
+unset STRACE_COLORS
+unset NO_COLOR
+TERM=linux
+export TERM
+
+run_prog ../getpid > /dev/null
+esc="$(printf '\033')"
+
+run_strace --trace=getpid --color=always --hyperlink=always ../getpid > /dev/null
+grep -q "$esc" "$LOG" ||
+	fail_ "--color=always --hyperlink=always printed no escape sequences"
+
+for fmt in split merged; do
+	run_strace --jsonl=$fmt --trace=getpid --color=always \
+		--hyperlink=always ../getpid > /dev/null
+	! grep -n "$esc" "$LOG" ||
+		fail_ "--jsonl=$fmt printed escape sequences"
+done
