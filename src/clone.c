@@ -220,17 +220,20 @@ SYS_FUNC(clone)
 		}
 #endif
 		tprints_arg_next_name_unconditionally_at(ARG_FLAGS, "flags");
+		tprint_flags_groups_begin(tcp->u_arg[ARG_FLAGS]);
 		if (flags) {
-			tprint_flags_begin();
+			tprint_flags_group_begin(flags);
 			printflags64_in(clone_flags, flags, "CLONE_???");
-			if (sig) {
-				tprint_flags_or();
-				printsignal(sig);
-			}
-			tprint_flags_end();
-		} else {
-			printsignal(sig);
+			tprint_flags_group_end();
 		}
+		if (sig || !flags) {
+			if (flags)
+				tprint_flags_groups_next();
+			tprint_flags_group_begin(sig);
+			printsignal(sig);
+			tprint_flags_group_end();
+		}
+		tprint_flags_groups_end();
 		if (syscall_tampered_sanitized(tcp))
 			tprint_value_sanitized();
 		/*
