@@ -4478,6 +4478,15 @@ tprint_sysret_injected_args(bool retval)
 }
 
 void
+tprint_sysret_delayed(void)
+{
+	if (structured_output)
+		tprints_object_field_bool("delayed", true);
+	else
+		tprints_sysret_string("delay", "DELAYED");
+}
+
+void
 tprint_sysret_sanitized(void)
 {
 	if (!structured_output)

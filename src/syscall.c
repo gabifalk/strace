@@ -781,7 +781,7 @@ static void
 print_delay_sanitize_notes(struct tcb *tcp)
 {
 	if (syscall_tampered_delayed(tcp))
-		tprints_sysret_string("delay", "DELAYED");
+		tprint_sysret_delayed();
 	if (syscall_tampered_sanitized(tcp))
 		tprint_sysret_sanitized();
 }
