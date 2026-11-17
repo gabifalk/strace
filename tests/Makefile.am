@@ -297,6 +297,7 @@ check_PROGRAMS = $(PURE_EXECUTABLES) \
 	jsonl-connect-sockaddr \
 	jsonl-copy_file_range \
 	jsonl-delayed \
+	jsonl-dev-tun-yy \
 	jsonl-dup-y \
 	jsonl-dup-yy \
 	jsonl-execve \
@@ -1179,6 +1180,7 @@ EXTRA_DIST = \
 	jsonl-connect-sockaddr.c \
 	jsonl-copy_file_range.c \
 	jsonl-delayed.c \
+	jsonl-dev-tun-yy.c \
 	jsonl-dup-y.c \
 	jsonl-dup-yy.c \
 	jsonl-execve-detach.c \

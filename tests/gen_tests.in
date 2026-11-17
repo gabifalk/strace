@@ -572,6 +572,7 @@ jsonl-merged-close_range	-e trace=close_range
 jsonl-merged-connect-sockaddr	-e trace=connect
 jsonl-merged-copy_file_range	-e trace=copy_file_range
 jsonl-merged-delayed	-e trace=sched_yield -e inject=sched_yield:delay_enter=1
+jsonl-merged-dev-tun-yy	-e trace=close -P /dev/net/tun -yy
 jsonl-merged-dup-y	-y -e trace=dup
 jsonl-merged-dup-yy	-yy -e trace=dup
 jsonl-merged-execve	-e trace=execve --trace-path=/nonexistent/jsonl_execve_xyz
@@ -792,6 +793,7 @@ jsonl-split-close_range	-e trace=close_range
 jsonl-split-connect-sockaddr	-e trace=connect
 jsonl-split-copy_file_range	-e trace=copy_file_range
 jsonl-split-delayed	-e trace=sched_yield -e inject=sched_yield:delay_enter=1
+jsonl-split-dev-tun-yy	-e trace=close -P /dev/net/tun -yy
 jsonl-split-dup-y	-y -e trace=dup
 jsonl-split-dup-yy	-yy -e trace=dup
 jsonl-split-execve	-e trace=execve --trace-path=/nonexistent/jsonl_execve_xyz

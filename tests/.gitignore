@@ -554,6 +554,7 @@ jsonl-close_range
 jsonl-connect-sockaddr
 jsonl-copy_file_range
 jsonl-delayed
+jsonl-dev-tun-yy
 jsonl-dup-y
 jsonl-dup-yy
 jsonl-execve
